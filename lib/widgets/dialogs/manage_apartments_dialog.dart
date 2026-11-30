@@ -401,41 +401,43 @@ class _ManageApartmentsScreenState extends State<ManageApartmentsScreen> {
                                               ),
                                             ),
                                           ),
-                                          const SizedBox(height: AppSpacing.sm),
-                                          TextField(
-                                            controller: _passCtrls[a.aptNum],
-                                            style: AppTypography.body.copyWith(
-                                              color: AppColors.textPrimary(isDark),
-                                              fontWeight: FontWeight.w700,
-                                              fontFeatures: const [
-                                                FontFeature.tabularFigures(),
-                                              ],
-                                            ),
-                                            decoration: InputDecoration(
-                                              labelText: s.passcodeLabel,
-                                              hintText: s.passNotSetYet,
-                                              filled: true,
-                                              fillColor: AppColors.surface(isDark),
-                                              prefixIcon: Icon(
-                                                Icons.lock_outline_rounded,
-                                                size: 17,
-                                                color: AppColors.textSecondary(isDark),
+                                          if (liveState.isOwnerAdmin) ...[
+                                            const SizedBox(height: AppSpacing.sm),
+                                            TextField(
+                                              controller: _passCtrls[a.aptNum],
+                                              style: AppTypography.body.copyWith(
+                                                color: AppColors.textPrimary(isDark),
+                                                fontWeight: FontWeight.w700,
+                                                fontFeatures: const [
+                                                  FontFeature.tabularFigures(),
+                                                ],
                                               ),
-                                              suffixIcon: IconButton(
-                                                tooltip: s.resetPassBtn,
-                                                icon: Icon(
-                                                  Icons.lock_reset_rounded,
-                                                  size: 18,
-                                                  color: AppColors.dangerText(isDark),
+                                              decoration: InputDecoration(
+                                                labelText: s.passcodeLabel,
+                                                hintText: s.passNotSetYet,
+                                                filled: true,
+                                                fillColor: AppColors.surface(isDark),
+                                                prefixIcon: Icon(
+                                                  Icons.lock_outline_rounded,
+                                                  size: 17,
+                                                  color: AppColors.textSecondary(isDark),
                                                 ),
-                                                onPressed: () {
-                                                  setState(() {
-                                                    _passCtrls[a.aptNum]?.clear();
-                                                  });
-                                                },
+                                                suffixIcon: IconButton(
+                                                  tooltip: s.resetPassBtn,
+                                                  icon: Icon(
+                                                    Icons.lock_reset_rounded,
+                                                    size: 18,
+                                                    color: AppColors.dangerText(isDark),
+                                                  ),
+                                                  onPressed: () {
+                                                    setState(() {
+                                                      _passCtrls[a.aptNum]?.clear();
+                                                    });
+                                                  },
+                                                ),
                                               ),
                                             ),
-                                          ),
+                                          ],
                                         ],
                                       ),
                                     );
@@ -475,38 +477,40 @@ class _ManageApartmentsScreenState extends State<ManageApartmentsScreen> {
                                               onTap: _saving ? null : _addNewApartment,
                                             ),
                                           ),
-                                          const SizedBox(width: AppSpacing.sm),
-                                          Expanded(
-                                            child: _TopActionButton(
-                                              label: s.resetAllPasswordsBtn,
-                                              icon: Icons.lock_reset_rounded,
-                                              color: AppColors.danger,
-                                              textColor: AppColors.dangerText(isDark),
-                                              isDark: isDark,
-                                              onTap: _saving
-                                                  ? null
-                                                  : () async {
-                                                      await showConfirmDeleteDialog(
-                                                        context: context,
-                                                        s: s,
-                                                        isDark: isDark,
-                                                        confirmLabel: s.resetAllPasswordsBtn,
-                                                        message: s.confirmResetAllPasswordsBody,
-                                                        onConfirm: () async {
-                                                          final ok = await widget.cubit
-                                                              .resetAllApartmentPasscodes();
-                                                          if (ok && mounted) {
-                                                            setState(() {
-                                                              for (final ctrl in _passCtrls.values) {
-                                                                ctrl.clear();
-                                                              }
-                                                            });
-                                                          }
-                                                        },
-                                                      );
-                                                    },
+                                          if (liveState.isOwnerAdmin) ...[
+                                            const SizedBox(width: AppSpacing.sm),
+                                            Expanded(
+                                              child: _TopActionButton(
+                                                label: s.resetAllPasswordsBtn,
+                                                icon: Icons.lock_reset_rounded,
+                                                color: AppColors.danger,
+                                                textColor: AppColors.dangerText(isDark),
+                                                isDark: isDark,
+                                                onTap: _saving
+                                                    ? null
+                                                    : () async {
+                                                        await showConfirmDeleteDialog(
+                                                          context: context,
+                                                          s: s,
+                                                          isDark: isDark,
+                                                          confirmLabel: s.resetAllPasswordsBtn,
+                                                          message: s.confirmResetAllPasswordsBody,
+                                                          onConfirm: () async {
+                                                            final ok = await widget.cubit
+                                                                .resetAllApartmentPasscodes();
+                                                            if (ok && mounted) {
+                                                              setState(() {
+                                                                for (final ctrl in _passCtrls.values) {
+                                                                  ctrl.clear();
+                                                                }
+                                                              });
+                                                            }
+                                                          },
+                                                        );
+                                                      },
+                                              ),
                                             ),
-                                          ),
+                                          ],
                                         ],
                                       ),
                                       const SizedBox(height: AppSpacing.sm),

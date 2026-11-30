@@ -495,7 +495,7 @@ class _ApartmentsGridState extends State<ApartmentsGrid> {
                         ),
                       ),
                     ),
-                  if (state.isAdminAuthenticated && state.requireAptPassOnOpen)
+                  if (state.isOwnerAdmin && state.requireAptPassOnOpen)
                     Container(
                       padding: const EdgeInsetsDirectional.symmetric(
                         horizontal: 9,

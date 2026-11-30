@@ -75,6 +75,7 @@ class BuildingCubit extends Cubit<BuildingState> {
       int? savedAptNum = state.myAptNum;
       String? savedAptPass = state.savedAptPass;
       bool isAdminAuthed = state.isAdminAuthenticated;
+      bool isOwnerAdmin = state.isOwnerAdmin;
       String adminPass = state.adminPass;
       String visitorId = _visitorId;
       Set<String> readNotifIds = state.readNotificationIds;
@@ -97,17 +98,26 @@ class BuildingCubit extends Cubit<BuildingState> {
         final savedAdminPass = prefs.getString('admin_pass');
         if (savedAdminPass != null && savedAdminPass.isNotEmpty) {
           isAdminAuthed = true;
+          isOwnerAdmin = prefs.getBool('is_owner_admin') ?? true;
           adminPass = savedAdminPass;
           try {
-            final err = await _service
-                .verifyAdminPass(savedAdminPass)
-                .timeout(const Duration(seconds: 6), onTimeout: () => null);
-            if (err == 'err_wrong_admin_pass' ||
-                err == 'كلمة سر المدير غير صحيحة' ||
-                err == 'كلمة سر المسؤول غير صحيحة') {
+            final res = await _service
+                .verifyAdminRole(savedAdminPass)
+                .timeout(
+                  const Duration(seconds: 6),
+                  onTimeout: () => (role: isOwnerAdmin ? 'owner' : 'co_admin', error: null),
+                );
+            if (res.error == 'err_wrong_admin_pass' ||
+                res.error == 'كلمة سر المدير غير صحيحة' ||
+                res.error == 'كلمة سر المسؤول غير صحيحة') {
               await prefs.remove('admin_pass');
+              await prefs.remove('is_owner_admin');
               isAdminAuthed = false;
+              isOwnerAdmin = false;
               adminPass = '';
+            } else if (res.role != null) {
+              isOwnerAdmin = res.role == 'owner';
+              await prefs.setBool('is_owner_admin', isOwnerAdmin);
             }
           } catch (_) {}
         }
@@ -157,6 +167,7 @@ class BuildingCubit extends Cubit<BuildingState> {
       emit(state.copyWith(
         loading: false,
         isAdminAuthenticated: isAdminAuthed,
+        isOwnerAdmin: isOwnerAdmin,
         adminPass: adminPass,
         baseEmergency: data.baseEmergencyFund,
         months: data.months,
@@ -295,6 +306,8 @@ class BuildingCubit extends Cubit<BuildingState> {
         return s.errPassTooShort;
       case 'err_pass_already_set':
         return s.errPassAlreadySet;
+      case 'err_co_admin_same_as_owner':
+        return s.errCoAdminSameAsOwner;
       default:
         return err;
     }
@@ -391,25 +404,28 @@ class BuildingCubit extends Cubit<BuildingState> {
     bool ok = false;
     await _withBusy(() async {
       final clean = pass.trim();
-      final err = await _service.verifyAdminPass(clean);
-      if (err != null) {
+      final res = await _service.verifyAdminRole(clean);
+      if (res.error != null) {
         emit(state.copyWith(
-          feedbackMessage: showErrorToast ? () => '❌ ${_localizeError(err)}' : null,
+          feedbackMessage: showErrorToast ? () => '❌ ${_localizeError(res.error!)}' : null,
           feedbackIsError: showErrorToast ? true : state.feedbackIsError,
           isAdminOpen: false,
         ));
         return;
       }
+      final isOwner = res.role == 'owner';
       ok = true;
       emit(state.copyWith(
         adminPass: clean,
         isAdminAuthenticated: true,
+        isOwnerAdmin: isOwner,
         isAdminOpen: true,
         selectedNavIndex: 0,
       ));
       try {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('admin_pass', clean);
+        await prefs.setBool('is_owner_admin', isOwner);
       } catch (_) {}
       unawaited(() async {
         final viewStats = await _service.fetchPageViewStatsAsAdmin(clean);
@@ -453,7 +469,7 @@ class BuildingCubit extends Cubit<BuildingState> {
   }
 
   Future<void> setRequireAptPassOnOpen(bool enabled) async {
-    if (!state.isAdminAuthenticated) return;
+    if (!state.isOwnerAdmin) return;
     await _withBusy(() async {
       final prev = state.requireAptPassOnOpen;
       emit(state.copyWith(requireAptPassOnOpen: enabled));
@@ -471,14 +487,39 @@ class BuildingCubit extends Cubit<BuildingState> {
     });
   }
 
+  Future<String?> setCoAdminPassword(String coAdminPass) async {
+    if (!state.isOwnerAdmin) return state.s.errWrongAdminPass;
+    String? outErr;
+    await _withBusy(() async {
+      final clean = coAdminPass.trim();
+      final err = await _service.setCoAdminPasswordAsOwner(
+        ownerPass: state.adminPass,
+        coAdminPass: clean,
+      );
+      if (err != null) {
+        outErr = _localizeError(err);
+        return;
+      }
+      emit(state.copyWith(
+        feedbackMessage: () => clean.isEmpty
+            ? state.s.coAdminPassDisabledToast
+            : state.s.coAdminPassSavedToast,
+        feedbackIsError: false,
+      ));
+    });
+    return outErr;
+  }
+
   Future<void> logoutAdmin() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('admin_pass');
+      await prefs.remove('is_owner_admin');
     } catch (_) {}
     final notifs = await _service.fetchAppNotifications(aptNum: state.myAptNum);
     emit(state.copyWith(
       isAdminAuthenticated: false,
+      isOwnerAdmin: false,
       isAdminOpen: false,
       selectedNavIndex: state.selectedNavIndex == 5 ? 0 : state.selectedNavIndex,
       pageViewStats: () => null,

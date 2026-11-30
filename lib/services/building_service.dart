@@ -444,23 +444,72 @@ class BuildingService {
   }
 
   static String _demoAdminPass = '7777';
+  static String _demoCoAdminPass = '';
 
-  Future<String?> verifyAdminPass(String adminPass) async {
+  Future<({String? role, String? error})> verifyAdminRole(String adminPass) async {
     final clean = adminPass.trim();
     if (!_useSupabase) {
-      if (clean == _demoAdminPass || clean == 'admin123') return null;
-      return 'err_wrong_admin_pass';
+      if (clean == _demoAdminPass || clean == 'admin123') {
+        return (role: 'owner', error: null);
+      }
+      if (_demoCoAdminPass.length >= 4 && clean == _demoCoAdminPass) {
+        return (role: 'co_admin', error: null);
+      }
+      return (role: null, error: 'err_wrong_admin_pass');
     }
 
     try {
       final client = Supabase.instance.client;
-      final res = await client.rpc('admin_get_apartments', params: {
+      final res = await client.rpc('verify_admin_role', params: {
         'p_admin_pass': clean,
       });
+      if (res is Map && res['ok'] == true) {
+        return (role: (res['role']?.toString() ?? 'co_admin'), error: null);
+      }
+      return (
+        role: null,
+        error: (res is Map ? res['error']?.toString() : null) ?? 'err_wrong_admin_pass',
+      );
+    } catch (_) {
+      return (role: null, error: 'err_wrong_admin_pass');
+    }
+  }
+
+  Future<String?> verifyAdminPass(String adminPass) async {
+    final res = await verifyAdminRole(adminPass);
+    return res.error;
+  }
+
+  Future<String?> setCoAdminPasswordAsOwner({
+    required String ownerPass,
+    required String coAdminPass,
+  }) async {
+    final clean = coAdminPass.trim();
+    if (clean.isNotEmpty && clean.length < 4) return 'err_pass_too_short';
+
+    if (!_useSupabase) {
+      if (ownerPass.trim() != _demoAdminPass && ownerPass.trim() != 'admin123') {
+        return 'err_wrong_admin_pass';
+      }
+      if (clean.isNotEmpty && clean == _demoAdminPass) {
+        return 'err_co_admin_same_as_owner';
+      }
+      _demoCoAdminPass = clean;
+      return null;
+    }
+
+    try {
+      final res = await Supabase.instance.client.rpc(
+        'admin_set_co_admin_password',
+        params: {
+          'p_owner_pass': ownerPass.trim(),
+          'p_co_admin_pass': clean,
+        },
+      );
       if (res is Map && res['ok'] == true) return null;
-      return (res is Map ? res['error']?.toString() : null) ?? 'err_wrong_admin_pass';
-    } catch (e) {
-      return 'err_wrong_admin_pass';
+      return (res is Map ? res['error']?.toString() : null) ?? 'err_submit_failed';
+    } catch (_) {
+      return 'err_submit_failed';
     }
   }
 

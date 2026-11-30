@@ -581,5 +581,14 @@
   "removePhotoBtn": "حذف الصورة",
   "contactsTabNeighbors": "الجيران",
   "noNeighborsYet": "لم يضف أي جار بيانات الدور أو رقم الهاتف في بروفايل شقته بعد.",
-  "neighborPhoneHiddenAdminBadge": "مخفي عن الجيران"
+  "neighborPhoneHiddenAdminBadge": "مخفي عن الجيران",
+  "coAdminPassTitle": "كلمة سر المسؤول المساعد (Co-Admin)",
+  "coAdminPassDesc": "تتيح لمسؤول مساعد إدارة المصاريف والفواتير والطوارئ والتصويتات دون رؤية أو تعديل كلمات سر الشقق أو إعدادات الأمان.",
+  "coAdminPassLabel": "كلمة سر المسؤول المساعد (4 أحرف/أرقام على الأقل)",
+  "saveCoAdminPassBtn": "حفظ كلمة سر المساعد",
+  "disableCoAdminBtn": "تعطيل دخول المساعد",
+  "coAdminPassSavedToast": "✅ تم حفظ كلمة سر المسؤول المساعد بنجاح",
+  "coAdminPassDisabledToast": "تم تعطيل دخول المسؤول المساعد",
+  "errCoAdminSameAsOwner": "يجب أن تختلف كلمة سر المساعد عن كلمة سر المدير الرئيسي",
+  "coAdminRoleBadge": "مسؤول مساعد"
 }

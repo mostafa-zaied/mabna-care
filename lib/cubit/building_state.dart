@@ -7,6 +7,7 @@ class BuildingState {
   final bool loading;
   final bool busy;
   final bool isAdminAuthenticated;
+  final bool isOwnerAdmin;
   final bool isAdminOpen;
   final String adminPass;
   final double baseEmergency;
@@ -42,6 +43,7 @@ class BuildingState {
     this.loading = true,
     this.busy = false,
     this.isAdminAuthenticated = false,
+    this.isOwnerAdmin = false,
     this.isAdminOpen = false,
     this.adminPass = 'admin123',
     this.baseEmergency = 2550,
@@ -107,6 +109,7 @@ class BuildingState {
     bool? loading,
     bool? busy,
     bool? isAdminAuthenticated,
+    bool? isOwnerAdmin,
     bool? isAdminOpen,
     String? adminPass,
     double? baseEmergency,
@@ -142,6 +145,7 @@ class BuildingState {
       loading: loading ?? this.loading,
       busy: busy ?? this.busy,
       isAdminAuthenticated: isAdminAuthenticated ?? this.isAdminAuthenticated,
+      isOwnerAdmin: isOwnerAdmin ?? this.isOwnerAdmin,
       isAdminOpen: isAdminOpen ?? this.isAdminOpen,
       adminPass: adminPass ?? this.adminPass,
       baseEmergency: baseEmergency ?? this.baseEmergency,

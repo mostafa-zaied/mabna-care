@@ -56,11 +56,35 @@ class AdminSettingsScreen extends StatelessWidget {
           appBar: AppBar(
             backgroundColor: AppColors.surface(isDark),
             elevation: 0,
-            title: Text(
-              s.settingsTitle,
-              style: AppTypography.headline.copyWith(
-                color: AppColors.textPrimary(isDark),
-              ),
+            title: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    s.settingsTitle,
+                    style: AppTypography.headline.copyWith(
+                      color: AppColors.textPrimary(isDark),
+                    ),
+                  ),
+                ),
+                if (!state.isOwnerAdmin)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.amber.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                      border: Border.all(
+                        color: AppColors.amber.withValues(alpha: 0.35),
+                      ),
+                    ),
+                    child: Text(
+                      s.coAdminRoleBadge,
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.amber,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
           body: Align(
@@ -70,7 +94,8 @@ class AdminSettingsScreen extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
                 children: [
-                  // 1. Security / Passcode Gate Toggle
+                  // 1. Security / Passcode Gate Toggle (Owner Admin ONLY)
+                  if (state.isOwnerAdmin) ...[
                   AppCard(
                     padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
                     child: Column(
@@ -144,6 +169,7 @@ class AdminSettingsScreen extends StatelessWidget {
                   ),
 
                   const SizedBox(height: AppSpacing.lg),
+                  ],
 
                   // 2. Building & Month Management Actions
                   AppCard(
@@ -323,10 +349,17 @@ class AdminSettingsScreen extends StatelessWidget {
                   // 4. Manual Push Notification Broadcast Card
                   _PushNotificationCard(cubit: cubit, state: state),
 
-                  const SizedBox(height: AppSpacing.md),
+                  if (state.isOwnerAdmin) ...[
+                    const SizedBox(height: AppSpacing.md),
 
-                  // 5. Change Admin Password Card
-                  _ChangeAdminPasswordCard(cubit: cubit, state: state),
+                    // 5. Co-Admin Password Card (Owner Admin ONLY)
+                    _CoAdminPasswordCard(cubit: cubit, state: state),
+
+                    const SizedBox(height: AppSpacing.md),
+
+                    // 6. Change Owner Admin Password Card (Owner Admin ONLY)
+                    _ChangeAdminPasswordCard(cubit: cubit, state: state),
+                  ],
                 ],
               ),
             ),
@@ -1237,6 +1270,171 @@ class _ChangeAdminPasswordCardState extends State<_ChangeAdminPasswordCard> {
               loading: _saving,
               onPressed: _saving ? null : _submit,
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CoAdminPasswordCard extends StatefulWidget {
+  final BuildingCubit cubit;
+  final BuildingState state;
+
+  const _CoAdminPasswordCard({
+    required this.cubit,
+    required this.state,
+  });
+
+  @override
+  State<_CoAdminPasswordCard> createState() => _CoAdminPasswordCardState();
+}
+
+class _CoAdminPasswordCardState extends State<_CoAdminPasswordCard> {
+  final _passCtrl = TextEditingController();
+  bool _obscure = true;
+  bool _saving = false;
+  String? _err;
+
+  @override
+  void dispose() {
+    _passCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save(String pass) async {
+    final clean = pass.trim();
+    if (clean.isNotEmpty && clean.length < 4) {
+      setState(() => _err = widget.state.s.errPassTooShort);
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _err = null;
+    });
+    final err = await widget.cubit.setCoAdminPassword(clean);
+    if (!mounted) return;
+    setState(() {
+      _saving = false;
+      _err = err;
+      if (err == null) _passCtrl.clear();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.state.s;
+    final isDark = widget.state.isDarkMode;
+
+    return AppCard(
+      padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppColors.amber.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+                child: const Icon(
+                  Icons.admin_panel_settings_outlined,
+                  color: AppColors.amber,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      s.coAdminPassTitle,
+                      style: AppTypography.headline.copyWith(
+                        fontSize: 15,
+                        color: AppColors.textPrimary(isDark),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      s.coAdminPassDesc,
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.textSecondary(isDark),
+                        height: 1.45,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextField(
+            controller: _passCtrl,
+            obscureText: _obscure,
+            enabled: !_saving,
+            decoration: InputDecoration(
+              labelText: s.coAdminPassLabel,
+              prefixIcon: const Icon(Icons.key_rounded, size: 18),
+              suffixIcon: IconButton(
+                onPressed: () => setState(() => _obscure = !_obscure),
+                icon: Icon(
+                  _obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                  size: 18,
+                ),
+              ),
+            ),
+          ),
+          if (_err != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              _err!,
+              style: AppTypography.caption.copyWith(
+                color: AppColors.dangerText(isDark),
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Expanded(
+                flex: 2,
+                child: AppPrimaryButton(
+                  label: s.saveCoAdminPassBtn,
+                  icon: Icons.check_rounded,
+                  loading: _saving,
+                  onPressed: _saving ? null : () => _save(_passCtrl.text),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: _saving ? null : () => _save(''),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    side: BorderSide(
+                      color: AppColors.danger.withValues(alpha: 0.45),
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
+                  ),
+                  child: Text(
+                    s.disableCoAdminBtn,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.dangerText(isDark),
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),

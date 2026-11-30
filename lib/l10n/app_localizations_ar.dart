@@ -1954,4 +1954,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get neighborPhoneHiddenAdminBadge => 'مخفي عن الجيران';
+
+  @override
+  String get coAdminPassTitle => 'كلمة سر المسؤول المساعد (Co-Admin)';
+
+  @override
+  String get coAdminPassDesc =>
+      'تتيح لمسؤول مساعد إدارة المصاريف والفواتير والطوارئ والتصويتات دون رؤية أو تعديل كلمات سر الشقق أو إعدادات الأمان.';
+
+  @override
+  String get coAdminPassLabel =>
+      'كلمة سر المسؤول المساعد (4 أحرف/أرقام على الأقل)';
+
+  @override
+  String get saveCoAdminPassBtn => 'حفظ كلمة سر المساعد';
+
+  @override
+  String get disableCoAdminBtn => 'تعطيل دخول المساعد';
+
+  @override
+  String get coAdminPassSavedToast => '✅ تم حفظ كلمة سر المسؤول المساعد بنجاح';
+
+  @override
+  String get coAdminPassDisabledToast => 'تم تعطيل دخول المسؤول المساعد';
+
+  @override
+  String get errCoAdminSameAsOwner =>
+      'يجب أن تختلف كلمة سر المساعد عن كلمة سر المدير الرئيسي';
+
+  @override
+  String get coAdminRoleBadge => 'مسؤول مساعد';
 }

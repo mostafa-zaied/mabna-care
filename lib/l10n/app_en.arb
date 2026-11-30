@@ -984,5 +984,14 @@
   "removePhotoBtn": "Remove Photo",
   "contactsTabNeighbors": "Neighbors",
   "noNeighborsYet": "No neighbors have added their floor or phone number to their profile yet.",
-  "neighborPhoneHiddenAdminBadge": "Hidden from neighbors"
+  "neighborPhoneHiddenAdminBadge": "Hidden from neighbors",
+  "coAdminPassTitle": "Co-Admin Password",
+  "coAdminPassDesc": "Lets a delegated co-admin manage bills, receipts, emergency fund, and polls without seeing or editing apartment passcodes or security settings.",
+  "coAdminPassLabel": "Co-Admin Password (at least 4 chars)",
+  "saveCoAdminPassBtn": "Save Co-Admin Password",
+  "disableCoAdminBtn": "Disable Co-Admin Access",
+  "coAdminPassSavedToast": "✅ Co-Admin password saved successfully",
+  "coAdminPassDisabledToast": "Co-Admin access disabled",
+  "errCoAdminSameAsOwner": "Co-Admin password must be different from Owner password",
+  "coAdminRoleBadge": "Co-Admin"
 }

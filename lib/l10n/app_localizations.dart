@@ -3594,6 +3594,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hidden from neighbors'**
   String get neighborPhoneHiddenAdminBadge;
+
+  /// No description provided for @coAdminPassTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Co-Admin Password'**
+  String get coAdminPassTitle;
+
+  /// No description provided for @coAdminPassDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets a delegated co-admin manage bills, receipts, emergency fund, and polls without seeing or editing apartment passcodes or security settings.'**
+  String get coAdminPassDesc;
+
+  /// No description provided for @coAdminPassLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Co-Admin Password (at least 4 chars)'**
+  String get coAdminPassLabel;
+
+  /// No description provided for @saveCoAdminPassBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Co-Admin Password'**
+  String get saveCoAdminPassBtn;
+
+  /// No description provided for @disableCoAdminBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable Co-Admin Access'**
+  String get disableCoAdminBtn;
+
+  /// No description provided for @coAdminPassSavedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'✅ Co-Admin password saved successfully'**
+  String get coAdminPassSavedToast;
+
+  /// No description provided for @coAdminPassDisabledToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Co-Admin access disabled'**
+  String get coAdminPassDisabledToast;
+
+  /// No description provided for @errCoAdminSameAsOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Co-Admin password must be different from Owner password'**
+  String get errCoAdminSameAsOwner;
+
+  /// No description provided for @coAdminRoleBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Co-Admin'**
+  String get coAdminRoleBadge;
 }
 
 class _AppLocalizationsDelegate

@@ -1971,4 +1971,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get neighborPhoneHiddenAdminBadge => 'Hidden from neighbors';
+
+  @override
+  String get coAdminPassTitle => 'Co-Admin Password';
+
+  @override
+  String get coAdminPassDesc =>
+      'Lets a delegated co-admin manage bills, receipts, emergency fund, and polls without seeing or editing apartment passcodes or security settings.';
+
+  @override
+  String get coAdminPassLabel => 'Co-Admin Password (at least 4 chars)';
+
+  @override
+  String get saveCoAdminPassBtn => 'Save Co-Admin Password';
+
+  @override
+  String get disableCoAdminBtn => 'Disable Co-Admin Access';
+
+  @override
+  String get coAdminPassSavedToast => '✅ Co-Admin password saved successfully';
+
+  @override
+  String get coAdminPassDisabledToast => 'Co-Admin access disabled';
+
+  @override
+  String get errCoAdminSameAsOwner =>
+      'Co-Admin password must be different from Owner password';
+
+  @override
+  String get coAdminRoleBadge => 'Co-Admin';
 }
