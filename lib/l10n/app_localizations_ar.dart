@@ -1984,4 +1984,45 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get coAdminRoleBadge => 'مسؤول مساعد';
+
+  @override
+  String get loginGateSubtitle =>
+      'بوابة دخول سكان العمارة — أدخل كود العمارة مرة واحدة فقط للدخول';
+
+  @override
+  String get buildingCodeLabel => 'كود دخول العمارة';
+
+  @override
+  String get buildingCodeHint => 'أدخل كود العمارة...';
+
+  @override
+  String get loginGateEnterBtn => 'دخول للعمارة';
+
+  @override
+  String get loginGateAdminBtn => 'دخول المدير / المسؤول المساعد';
+
+  @override
+  String get errWrongBuildingCode =>
+      'كود العمارة غير صحيح — تأكد من مدير العمارة';
+
+  @override
+  String get requireLoginGateTitle => 'قفل التطبيق بكود دخول موحّد للعمارة';
+
+  @override
+  String get requireLoginGateDescOn =>
+      'مفعّل: يطلب كود العمارة مرة واحدة فقط من الزائر قبل عرض تفاصيل العمارة (أو دخول الإدارة).';
+
+  @override
+  String get requireLoginGateDescOff =>
+      'موقوف: يمكن لأي شخص يملك الرابط تصفح صفحة العمارة بدون إدخال كود.';
+
+  @override
+  String get newBuildingCodeLabel =>
+      'تغيير كود دخول العمارة (4 أحرف/أرقام على الأقل)';
+
+  @override
+  String get saveBuildingCodeBtn => 'حفظ الكود';
+
+  @override
+  String get buildingCodeSavedToast => '✅ تم تحديث كود دخول العمارة بنجاح';
 }

@@ -10,6 +10,7 @@ class BuildingDataState {
   final String announcement;
   final List<EmergencyTransaction> emergencyTransactions;
   final bool requireAptPassOnOpen;
+  final bool requireLoginGate;
   final List<BuildingContact> buildingContacts;
   final Map<int, bool> apartmentHasPasscode;
 
@@ -20,6 +21,7 @@ class BuildingDataState {
     this.announcement = '',
     this.emergencyTransactions = const [],
     this.requireAptPassOnOpen = true,
+    this.requireLoginGate = false,
     this.buildingContacts = const [],
     this.apartmentHasPasscode = const {},
   });
@@ -75,6 +77,8 @@ class BuildingService {
   static double _demoBaseEmergency = 2550;
   static String _demoAnnouncement = '';
   static bool _demoRequireAptPassOnOpen = true;
+  static bool _demoRequireLoginGate = false;
+  static String _demoBuildingAccessCode = '342026';
   static final List<EmergencyTransaction> _demoEmergencyTx = [];
   static final List<FeedbackPost> _demoFeedbackPosts = [];
   static final List<({String visitorId, DateTime createdAt})> _demoPageViews = [];
@@ -162,6 +166,7 @@ class BuildingService {
         announcement: _demoAnnouncement,
         emergencyTransactions: List<EmergencyTransaction>.from(_demoEmergencyTx),
         requireAptPassOnOpen: _demoRequireAptPassOnOpen,
+        requireLoginGate: _demoRequireLoginGate,
         buildingContacts: List<BuildingContact>.from(_demoContacts),
         apartmentHasPasscode: {
           for (final entry in _demoApartments.entries)
@@ -263,6 +268,14 @@ class BuildingService {
       }
     } catch (_) {}
 
+    bool requireLoginGate = false;
+    try {
+      final resp = await client.rpc('get_require_login_gate');
+      if (resp is bool) {
+        requireLoginGate = resp;
+      }
+    } catch (_) {}
+
     var contactsList = <BuildingContact>[];
     try {
       final cRows = await client
@@ -292,6 +305,7 @@ class BuildingService {
       announcement: announcement,
       emergencyTransactions: emergencyTx,
       requireAptPassOnOpen: requireAptPassOnOpen,
+      requireLoginGate: requireLoginGate,
       buildingContacts: contactsList,
       apartmentHasPasscode: aptHasPassMap,
     );
@@ -1037,6 +1051,75 @@ class BuildingService {
         params: {
           'p_admin_pass': adminPass,
           'p_enabled': enabled,
+        },
+      );
+      if (res is Map && res['ok'] == true) return null;
+      return (res is Map ? res['error']?.toString() : null) ?? 'err_submit_failed';
+    } catch (_) {
+      return 'err_submit_failed';
+    }
+  }
+
+  Future<String?> setRequireLoginGateAsOwner({
+    required String adminPass,
+    required bool enabled,
+  }) async {
+    if (!_useSupabase) {
+      _demoRequireLoginGate = enabled;
+      return null;
+    }
+
+    try {
+      final res = await Supabase.instance.client.rpc(
+        'admin_set_require_login_gate',
+        params: {
+          'p_admin_pass': adminPass,
+          'p_enabled': enabled,
+        },
+      );
+      if (res is Map && res['ok'] == true) return null;
+      return (res is Map ? res['error']?.toString() : null) ?? 'err_submit_failed';
+    } catch (_) {
+      return 'err_submit_failed';
+    }
+  }
+
+  Future<String?> verifyBuildingAccessCode(String code) async {
+    final clean = code.trim();
+    if (clean.isEmpty) return 'err_wrong_building_code';
+    if (!_useSupabase) {
+      return clean.toLowerCase() == _demoBuildingAccessCode.toLowerCase()
+          ? null
+          : 'err_wrong_building_code';
+    }
+    try {
+      final res = await Supabase.instance.client.rpc(
+        'verify_building_access_code',
+        params: {'p_code': clean},
+      );
+      if (res is Map && res['ok'] == true) return null;
+      return (res is Map ? res['error']?.toString() : null) ?? 'err_wrong_building_code';
+    } catch (_) {
+      return 'err_wrong_building_code';
+    }
+  }
+
+  Future<String?> setBuildingAccessCodeAsOwner({
+    required String adminPass,
+    required String code,
+  }) async {
+    final clean = code.trim();
+    if (clean.length < 4) return 'err_pass_too_short';
+    if (!_useSupabase) {
+      _demoBuildingAccessCode = clean;
+      return null;
+    }
+    try {
+      final res = await Supabase.instance.client.rpc(
+        'admin_set_building_access_code',
+        params: {
+          'p_admin_pass': adminPass,
+          'p_code': clean,
         },
       );
       if (res is Map && res['ok'] == true) return null;

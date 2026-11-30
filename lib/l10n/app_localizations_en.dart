@@ -2000,4 +2000,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coAdminRoleBadge => 'Co-Admin';
+
+  @override
+  String get loginGateSubtitle =>
+      'Building Residents Portal — Enter the building access code once to enter';
+
+  @override
+  String get buildingCodeLabel => 'Building Access Code';
+
+  @override
+  String get buildingCodeHint => 'Enter building code...';
+
+  @override
+  String get loginGateEnterBtn => 'Enter Building';
+
+  @override
+  String get loginGateAdminBtn => 'Manager / Co-Admin Login';
+
+  @override
+  String get errWrongBuildingCode =>
+      'Incorrect building code — please check with the manager';
+
+  @override
+  String get requireLoginGateTitle => 'Require Unified Building Access Code';
+
+  @override
+  String get requireLoginGateDescOn =>
+      'Enabled: Visitors must enter the building code once (or Admin login) before viewing building details.';
+
+  @override
+  String get requireLoginGateDescOff =>
+      'Disabled: Anyone with the link can browse building details without an access code.';
+
+  @override
+  String get newBuildingCodeLabel =>
+      'Change Building Access Code (min 4 chars)';
+
+  @override
+  String get saveBuildingCodeBtn => 'Save Code';
+
+  @override
+  String get buildingCodeSavedToast =>
+      '✅ Building access code updated successfully';
 }

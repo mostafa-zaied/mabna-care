@@ -590,5 +590,17 @@
   "coAdminPassSavedToast": "✅ تم حفظ كلمة سر المسؤول المساعد بنجاح",
   "coAdminPassDisabledToast": "تم تعطيل دخول المسؤول المساعد",
   "errCoAdminSameAsOwner": "يجب أن تختلف كلمة سر المساعد عن كلمة سر المدير الرئيسي",
-  "coAdminRoleBadge": "مسؤول مساعد"
+  "coAdminRoleBadge": "مسؤول مساعد",
+  "loginGateSubtitle": "بوابة دخول سكان العمارة — أدخل كود العمارة مرة واحدة فقط للدخول",
+  "buildingCodeLabel": "كود دخول العمارة",
+  "buildingCodeHint": "أدخل كود العمارة...",
+  "loginGateEnterBtn": "دخول للعمارة",
+  "loginGateAdminBtn": "دخول المدير / المسؤول المساعد",
+  "errWrongBuildingCode": "كود العمارة غير صحيح — تأكد من مدير العمارة",
+  "requireLoginGateTitle": "قفل التطبيق بكود دخول موحّد للعمارة",
+  "requireLoginGateDescOn": "مفعّل: يطلب كود العمارة مرة واحدة فقط من الزائر قبل عرض تفاصيل العمارة (أو دخول الإدارة).",
+  "requireLoginGateDescOff": "موقوف: يمكن لأي شخص يملك الرابط تصفح صفحة العمارة بدون إدخال كود.",
+  "newBuildingCodeLabel": "تغيير كود دخول العمارة (4 أحرف/أرقام على الأقل)",
+  "saveBuildingCodeBtn": "حفظ الكود",
+  "buildingCodeSavedToast": "✅ تم تحديث كود دخول العمارة بنجاح"
 }

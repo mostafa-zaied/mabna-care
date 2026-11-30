@@ -18,6 +18,7 @@ import 'contacts_screen.dart';
 import 'emergency_screen.dart';
 import 'feedback_screen.dart';
 import 'home_screen.dart';
+import 'login_gate_screen.dart';
 import 'neighbors_screen.dart';
 import 'notifications_screen.dart';
 import 'polls_screen.dart';
@@ -156,6 +157,10 @@ class _MainShellState extends State<MainShell> with SingleTickerProviderStateMix
         final cubit = context.read<BuildingCubit>();
         final s = state.s;
         final isDark = state.isDarkMode;
+
+        if (!state.loading && !state.isAppUnlocked) {
+          return const LoginGateScreen();
+        }
 
         const screens = [
           BuildingHomePage(),

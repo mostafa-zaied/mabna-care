@@ -28,6 +28,8 @@ class BuildingState {
   final List<EmergencyTransaction> emergencyTransactions;
   final PageViewStats? pageViewStats;
   final bool requireAptPassOnOpen;
+  final bool requireLoginGate;
+  final bool hasBuildingAccess;
   final List<BuildingContact> buildingContacts;
   final Map<int, bool> apartmentHasPasscode;
   final List<AppNotificationItem> notifications;
@@ -64,6 +66,8 @@ class BuildingState {
     this.emergencyTransactions = const [],
     this.pageViewStats,
     this.requireAptPassOnOpen = true,
+    this.requireLoginGate = false,
+    this.hasBuildingAccess = false,
     this.buildingContacts = const [],
     this.apartmentHasPasscode = const {},
     this.notifications = const [],
@@ -98,6 +102,15 @@ class BuildingState {
     return myAptNum != null && (savedAptPass ?? '').trim().isNotEmpty;
   }
 
+  /// True when the user can view the building app (either the building access
+  /// gate is disabled, or they signed in as Admin/Co-Admin, or entered the
+  /// unified building access code once on this device).
+  bool get isAppUnlocked {
+    if (!requireLoginGate) return true;
+    if (isAdminAuthenticated) return true;
+    return hasBuildingAccess;
+  }
+
   MonthBill? get currentMonth =>
       months.isEmpty || selectedMonthIndex >= months.length
           ? null
@@ -130,6 +143,8 @@ class BuildingState {
     List<EmergencyTransaction>? emergencyTransactions,
     PageViewStats? Function()? pageViewStats,
     bool? requireAptPassOnOpen,
+    bool? requireLoginGate,
+    bool? hasBuildingAccess,
     List<BuildingContact>? buildingContacts,
     Map<int, bool>? apartmentHasPasscode,
     List<AppNotificationItem>? notifications,
@@ -166,6 +181,8 @@ class BuildingState {
       emergencyTransactions: emergencyTransactions ?? this.emergencyTransactions,
       pageViewStats: pageViewStats != null ? pageViewStats() : this.pageViewStats,
       requireAptPassOnOpen: requireAptPassOnOpen ?? this.requireAptPassOnOpen,
+      requireLoginGate: requireLoginGate ?? this.requireLoginGate,
+      hasBuildingAccess: hasBuildingAccess ?? this.hasBuildingAccess,
       buildingContacts: buildingContacts ?? this.buildingContacts,
       apartmentHasPasscode: apartmentHasPasscode ?? this.apartmentHasPasscode,
       notifications: notifications ?? this.notifications,

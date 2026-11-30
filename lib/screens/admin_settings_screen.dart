@@ -168,6 +168,11 @@ class AdminSettingsScreen extends StatelessWidget {
                     ),
                   ),
 
+                  const SizedBox(height: AppSpacing.md),
+
+                  // 1b. Building Access Code Gate Card (Owner Admin ONLY)
+                  _BuildingAccessGateCard(cubit: cubit, state: state),
+
                   const SizedBox(height: AppSpacing.lg),
                   ],
 
@@ -1436,6 +1441,172 @@ class _CoAdminPasswordCardState extends State<_CoAdminPasswordCard> {
               ),
             ],
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BuildingAccessGateCard extends StatefulWidget {
+  final BuildingCubit cubit;
+  final BuildingState state;
+
+  const _BuildingAccessGateCard({
+    required this.cubit,
+    required this.state,
+  });
+
+  @override
+  State<_BuildingAccessGateCard> createState() => _BuildingAccessGateCardState();
+}
+
+class _BuildingAccessGateCardState extends State<_BuildingAccessGateCard> {
+  final _codeCtrl = TextEditingController();
+  bool _obscure = true;
+  bool _saving = false;
+  String? _err;
+
+  @override
+  void dispose() {
+    _codeCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final clean = _codeCtrl.text.trim();
+    if (clean.length < 4) {
+      setState(() => _err = widget.state.s.errPassTooShort);
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _err = null;
+    });
+    final err = await widget.cubit.setBuildingAccessCode(clean);
+    if (!mounted) return;
+    setState(() {
+      _saving = false;
+      _err = err;
+      if (err == null) _codeCtrl.clear();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.state.s;
+    final isDark = widget.state.isDarkMode;
+    final enabled = widget.state.requireLoginGate;
+
+    return AppCard(
+      padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppColors.emerald.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+                child: Icon(
+                  Icons.verified_user_outlined,
+                  color: AppColors.emeraldText(isDark),
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      s.requireLoginGateTitle,
+                      style: AppTypography.headline.copyWith(
+                        fontSize: 15,
+                        color: AppColors.textPrimary(isDark),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      enabled ? s.statusEnabled : s.statusDisabled,
+                      style: AppTypography.caption.copyWith(
+                        color: enabled
+                            ? AppColors.emeraldText(isDark)
+                            : AppColors.textSecondary(isDark),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Switch.adaptive(
+                value: enabled,
+                onChanged: (v) => widget.cubit.setRequireLoginGate(v),
+                activeTrackColor: AppColors.emerald,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Container(
+            padding: const EdgeInsetsDirectional.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: AppColors.surface(isDark),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: AppColors.border(isDark)),
+            ),
+            child: Text(
+              enabled ? s.requireLoginGateDescOn : s.requireLoginGateDescOff,
+              style: AppTypography.caption.copyWith(
+                color: AppColors.textSecondary(isDark),
+                height: 1.5,
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _codeCtrl,
+                  obscureText: _obscure,
+                  enabled: !_saving,
+                  decoration: InputDecoration(
+                    labelText: s.newBuildingCodeLabel,
+                    prefixIcon: const Icon(Icons.vpn_key_outlined, size: 18),
+                    suffixIcon: IconButton(
+                      onPressed: () => setState(() => _obscure = !_obscure),
+                      icon: Icon(
+                        _obscure
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                        size: 18,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              AppPrimaryButton(
+                label: s.saveBuildingCodeBtn,
+                icon: Icons.check_rounded,
+                loading: _saving,
+                onPressed: _saving ? null : _save,
+              ),
+            ],
+          ),
+          if (_err != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              _err!,
+              style: AppTypography.caption.copyWith(
+                color: AppColors.dangerText(isDark),
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
         ],
       ),
     );

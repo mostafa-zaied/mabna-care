@@ -993,5 +993,17 @@
   "coAdminPassSavedToast": "✅ Co-Admin password saved successfully",
   "coAdminPassDisabledToast": "Co-Admin access disabled",
   "errCoAdminSameAsOwner": "Co-Admin password must be different from Owner password",
-  "coAdminRoleBadge": "Co-Admin"
+  "coAdminRoleBadge": "Co-Admin",
+  "loginGateSubtitle": "Building Residents Portal — Enter the building access code once to enter",
+  "buildingCodeLabel": "Building Access Code",
+  "buildingCodeHint": "Enter building code...",
+  "loginGateEnterBtn": "Enter Building",
+  "loginGateAdminBtn": "Manager / Co-Admin Login",
+  "errWrongBuildingCode": "Incorrect building code — please check with the manager",
+  "requireLoginGateTitle": "Require Unified Building Access Code",
+  "requireLoginGateDescOn": "Enabled: Visitors must enter the building code once (or Admin login) before viewing building details.",
+  "requireLoginGateDescOff": "Disabled: Anyone with the link can browse building details without an access code.",
+  "newBuildingCodeLabel": "Change Building Access Code (min 4 chars)",
+  "saveBuildingCodeBtn": "Save Code",
+  "buildingCodeSavedToast": "✅ Building access code updated successfully"
 }

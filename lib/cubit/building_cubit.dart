@@ -77,6 +77,7 @@ class BuildingCubit extends Cubit<BuildingState> {
       bool isAdminAuthed = state.isAdminAuthenticated;
       bool isOwnerAdmin = state.isOwnerAdmin;
       String adminPass = state.adminPass;
+      bool hasBuildingAccess = state.hasBuildingAccess;
       bool isDarkMode = state.isDarkMode;
       String localeCode = state.localeCode;
       String visitorId = _visitorId;
@@ -91,6 +92,19 @@ class BuildingCubit extends Cubit<BuildingState> {
         if (savedLocale == 'ar' || savedLocale == 'en') localeCode = savedLocale!;
         savedAptNum = prefs.getInt('my_apt_num');
         savedAptPass = savedAptNum != null ? prefs.getString('my_apt_pass') : null;
+        final savedAccessCode = prefs.getString('building_access_code');
+        if (savedAccessCode != null && savedAccessCode.isNotEmpty) {
+          hasBuildingAccess = true;
+          try {
+            final codeErr = await _service
+                .verifyBuildingAccessCode(savedAccessCode)
+                .timeout(const Duration(seconds: 6), onTimeout: () => null);
+            if (codeErr == 'err_wrong_building_code') {
+              await prefs.remove('building_access_code');
+              hasBuildingAccess = false;
+            }
+          } catch (_) {}
+        }
         final savedRead = prefs.getStringList('read_notif_ids');
         if (savedRead != null) {
           readNotifIds = savedRead.toSet();
@@ -188,6 +202,8 @@ class BuildingCubit extends Cubit<BuildingState> {
         emergencyTransactions: data.emergencyTransactions,
         pageViewStats: () => viewStats,
         requireAptPassOnOpen: data.requireAptPassOnOpen,
+        requireLoginGate: data.requireLoginGate,
+        hasBuildingAccess: hasBuildingAccess,
         buildingContacts: data.buildingContacts,
         apartmentHasPasscode: data.apartmentHasPasscode,
         notifications: notifs,
@@ -263,6 +279,7 @@ class BuildingCubit extends Cubit<BuildingState> {
         announcement: data.announcement,
         emergencyTransactions: data.emergencyTransactions,
         requireAptPassOnOpen: data.requireAptPassOnOpen,
+        requireLoginGate: data.requireLoginGate,
         buildingContacts: data.buildingContacts,
         apartmentHasPasscode: data.apartmentHasPasscode,
         notifications: notifs,
@@ -316,6 +333,8 @@ class BuildingCubit extends Cubit<BuildingState> {
         return s.errPassAlreadySet;
       case 'err_co_admin_same_as_owner':
         return s.errCoAdminSameAsOwner;
+      case 'err_wrong_building_code':
+        return s.errWrongBuildingCode;
       default:
         return err;
     }
@@ -493,6 +512,65 @@ class BuildingCubit extends Cubit<BuildingState> {
         ));
       }
     });
+  }
+
+  Future<void> setRequireLoginGate(bool enabled) async {
+    if (!state.isOwnerAdmin) return;
+    await _withBusy(() async {
+      final prev = state.requireLoginGate;
+      emit(state.copyWith(requireLoginGate: enabled));
+      final err = await _service.setRequireLoginGateAsOwner(
+        adminPass: state.adminPass,
+        enabled: enabled,
+      );
+      if (err != null) {
+        emit(state.copyWith(
+          requireLoginGate: prev,
+          feedbackMessage: () => '❌ ${_localizeError(err)}',
+          feedbackIsError: true,
+        ));
+      }
+    });
+  }
+
+  Future<String?> unlockBuildingWithCode(String code) async {
+    final clean = code.trim();
+    final err = await _service.verifyBuildingAccessCode(clean);
+    if (err != null) {
+      return _localizeError(err);
+    }
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('building_access_code', clean);
+    } catch (_) {}
+    emit(state.copyWith(hasBuildingAccess: true));
+    return null;
+  }
+
+  Future<String?> setBuildingAccessCode(String code) async {
+    if (!state.isOwnerAdmin) return state.s.errWrongAdminPass;
+    String? outErr;
+    await _withBusy(() async {
+      final clean = code.trim();
+      final err = await _service.setBuildingAccessCodeAsOwner(
+        adminPass: state.adminPass,
+        code: clean,
+      );
+      if (err != null) {
+        outErr = _localizeError(err);
+        return;
+      }
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('building_access_code', clean);
+      } catch (_) {}
+      emit(state.copyWith(
+        hasBuildingAccess: true,
+        feedbackMessage: () => state.s.buildingCodeSavedToast,
+        feedbackIsError: false,
+      ));
+    });
+    return outErr;
   }
 
   Future<String?> setCoAdminPassword(String coAdminPass) async {

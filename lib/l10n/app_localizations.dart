@@ -3648,6 +3648,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Co-Admin'**
   String get coAdminRoleBadge;
+
+  /// No description provided for @loginGateSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Building Residents Portal — Enter the building access code once to enter'**
+  String get loginGateSubtitle;
+
+  /// No description provided for @buildingCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Building Access Code'**
+  String get buildingCodeLabel;
+
+  /// No description provided for @buildingCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter building code...'**
+  String get buildingCodeHint;
+
+  /// No description provided for @loginGateEnterBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Building'**
+  String get loginGateEnterBtn;
+
+  /// No description provided for @loginGateAdminBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager / Co-Admin Login'**
+  String get loginGateAdminBtn;
+
+  /// No description provided for @errWrongBuildingCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect building code — please check with the manager'**
+  String get errWrongBuildingCode;
+
+  /// No description provided for @requireLoginGateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Require Unified Building Access Code'**
+  String get requireLoginGateTitle;
+
+  /// No description provided for @requireLoginGateDescOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled: Visitors must enter the building code once (or Admin login) before viewing building details.'**
+  String get requireLoginGateDescOn;
+
+  /// No description provided for @requireLoginGateDescOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled: Anyone with the link can browse building details without an access code.'**
+  String get requireLoginGateDescOff;
+
+  /// No description provided for @newBuildingCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Building Access Code (min 4 chars)'**
+  String get newBuildingCodeLabel;
+
+  /// No description provided for @saveBuildingCodeBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Code'**
+  String get saveBuildingCodeBtn;
+
+  /// No description provided for @buildingCodeSavedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'✅ Building access code updated successfully'**
+  String get buildingCodeSavedToast;
 }
 
 class _AppLocalizationsDelegate
