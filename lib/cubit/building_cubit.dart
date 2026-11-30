@@ -77,12 +77,18 @@ class BuildingCubit extends Cubit<BuildingState> {
       bool isAdminAuthed = state.isAdminAuthenticated;
       bool isOwnerAdmin = state.isOwnerAdmin;
       String adminPass = state.adminPass;
+      bool isDarkMode = state.isDarkMode;
+      String localeCode = state.localeCode;
       String visitorId = _visitorId;
       Set<String> readNotifIds = state.readNotificationIds;
       try {
         final prefs = await SharedPreferences.getInstance().timeout(
           const Duration(milliseconds: 250),
         );
+        final savedDark = prefs.getBool('is_dark_mode');
+        if (savedDark != null) isDarkMode = savedDark;
+        final savedLocale = prefs.getString('locale_code');
+        if (savedLocale == 'ar' || savedLocale == 'en') localeCode = savedLocale!;
         savedAptNum = prefs.getInt('my_apt_num');
         savedAptPass = savedAptNum != null ? prefs.getString('my_apt_pass') : null;
         final savedRead = prefs.getStringList('read_notif_ids');
@@ -169,6 +175,8 @@ class BuildingCubit extends Cubit<BuildingState> {
         isAdminAuthenticated: isAdminAuthed,
         isOwnerAdmin: isOwnerAdmin,
         adminPass: adminPass,
+        isDarkMode: isDarkMode,
+        localeCode: localeCode,
         baseEmergency: data.baseEmergencyFund,
         months: data.months,
         apartmentNames: data.apartmentNames,
@@ -565,10 +573,23 @@ class BuildingCubit extends Cubit<BuildingState> {
 
   void setLocale(String localeCode) {
     emit(state.copyWith(localeCode: localeCode, copiedPreview: () => null));
+    unawaited(() async {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('locale_code', localeCode);
+      } catch (_) {}
+    }());
   }
 
   void toggleTheme() {
-    emit(state.copyWith(isDarkMode: !state.isDarkMode));
+    final nextDark = !state.isDarkMode;
+    emit(state.copyWith(isDarkMode: nextDark));
+    unawaited(() async {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('is_dark_mode', nextDark);
+      } catch (_) {}
+    }());
   }
 
   void clearFeedback() {
