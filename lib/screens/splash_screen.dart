@@ -8,6 +8,7 @@ import '../core/theme/app_spacing.dart';
 import '../core/theme/app_typography.dart';
 import '../cubit/building_cubit.dart';
 import '../cubit/building_state.dart';
+import '../widgets/seasonal/winter_village_widgets.dart';
 import 'main_shell.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -142,13 +143,25 @@ class _SplashScreenState extends State<SplashScreen>
                   begin: AlignmentDirectional.topStart,
                   end: AlignmentDirectional.bottomEnd,
                   colors: isDark
-                      ? const [Color(0xFF0A1124), Color(0xFF0E1630), AppColors.darkBg]
-                      : const [Color(0xFFEEF2FF), Color(0xFFF8FAFF), AppColors.lightBg],
+                      ? const [Color(0xFF071429), Color(0xFF0D2345), AppColors.darkBg]
+                      : const [Color(0xFFE0EEFF), Color(0xFFF2F8FF), AppColors.lightBg],
                 ),
               ),
               child: Stack(
                 children: [
-                  // Ambient top-start indigo glow
+                  Positioned.fill(
+                    child: SnowfallOverlay(isDark: isDark, flakeCount: 54),
+                  ),
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: SafeArea(
+                      bottom: false,
+                      child: ChristmasLightsGarland(isDark: isDark, height: 18),
+                    ),
+                  ),
+                  // Ambient top-start pine glow
                   Positioned(
                     top: -90,
                     left: -60,
@@ -159,14 +172,14 @@ class _SplashScreenState extends State<SplashScreen>
                         shape: BoxShape.circle,
                         gradient: RadialGradient(
                           colors: [
-                            AppColors.primary.withValues(alpha: isDark ? 0.22 : 0.14),
+                            AppColors.primary.withValues(alpha: isDark ? 0.28 : 0.14),
                             Colors.transparent,
                           ],
                         ),
                       ),
                     ),
                   ),
-                  // Ambient bottom-end emerald glow
+                  // Ambient bottom-end champagne gold glow
                   Positioned(
                     bottom: -100,
                     right: -60,
@@ -177,7 +190,7 @@ class _SplashScreenState extends State<SplashScreen>
                         shape: BoxShape.circle,
                         gradient: RadialGradient(
                           colors: [
-                            AppColors.emerald.withValues(alpha: isDark ? 0.16 : 0.10),
+                            AppColors.primaryLight.withValues(alpha: isDark ? 0.24 : 0.16),
                             Colors.transparent,
                           ],
                         ),
@@ -325,9 +338,9 @@ class _SplashScreenState extends State<SplashScreen>
                                             decoration: BoxDecoration(
                                               gradient: const LinearGradient(
                                                 colors: [
+                                                  AppColors.deepNavy,
                                                   AppColors.primary,
                                                   AppColors.primaryLight,
-                                                  AppColors.emerald,
                                                 ],
                                               ),
                                               borderRadius: BorderRadius.circular(AppRadius.pill),

@@ -122,12 +122,12 @@ class _AdminViewsScreenState extends State<AdminViewsScreen> {
                               begin: AlignmentDirectional.topStart,
                               end: AlignmentDirectional.bottomEnd,
                               colors: isDark
-                                  ? const [Color(0xFF172554), Color(0xFF0F172A)]
-                                  : const [Color(0xFF2563EB), Color(0xFF1D4ED8)],
+                                  ? const [Color(0xFF0C2244), Color(0xFF164285)]
+                                  : const [Color(0xFF0C2244), Color(0xFF2574D8)],
                             ),
                             borderRadius: BorderRadius.circular(AppRadius.xl),
                             border: Border.all(
-                              color: AppColors.primary.withValues(alpha: 0.35),
+                              color: AppColors.silverFrostLight.withValues(alpha: 0.45),
                             ),
                             boxShadow: [
                               BoxShadow(

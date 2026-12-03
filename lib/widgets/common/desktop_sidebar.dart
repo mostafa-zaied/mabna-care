@@ -75,11 +75,14 @@ class DesktopSidebar extends StatelessWidget {
                       height: 38,
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [AppColors.primary, AppColors.emerald],
+                          colors: [AppColors.primary, AppColors.burgundy],
                           begin: AlignmentDirectional.topStart,
                           end: AlignmentDirectional.bottomEnd,
                         ),
                         borderRadius: BorderRadius.circular(AppRadius.md),
+                        border: Border.all(
+                          color: AppColors.champagneGoldLight.withValues(alpha: 0.6),
+                        ),
                       ),
                       child: const Icon(
                         Icons.apartment_rounded,

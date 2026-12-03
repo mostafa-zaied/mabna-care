@@ -11,6 +11,7 @@ import '../l10n/app_localizations.dart';
 import '../models/building_models.dart';
 import '../widgets/common/app_card.dart';
 import '../widgets/dialogs/confirm_delete_dialog.dart';
+import '../widgets/seasonal/winter_village_widgets.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -58,7 +59,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       case 'feedback_submitted':
         return (
           icon: Icons.forum_rounded,
-          color: const Color(0xFF8B5CF6),
+          color: AppColors.christmasRed,
           typeLabel: s.notifTypeFeedback,
         );
       default:
@@ -95,12 +96,19 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             backgroundColor: AppColors.surface(isDark),
             elevation: 0,
             scrolledUnderElevation: 0,
-            title: Text(
-              s.notifHistoryTitle,
-              style: AppTypography.headline.copyWith(
-                fontSize: 16,
-                color: AppColors.textPrimary(isDark),
-              ),
+            title: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SantaNotificationBadge(size: 26),
+                const SizedBox(width: 8),
+                Text(
+                  s.notifHistoryTitle,
+                  style: AppTypography.headline.copyWith(
+                    fontSize: 16,
+                    color: AppColors.textPrimary(isDark),
+                  ),
+                ),
+              ],
             ),
             centerTitle: true,
             actions: [
@@ -179,19 +187,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Container(
-                                      width: 64,
-                                      height: 64,
-                                      decoration: BoxDecoration(
-                                        color: AppColors.primary.withValues(alpha: 0.12),
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Icon(
-                                        Icons.notifications_none_rounded,
-                                        size: 30,
-                                        color: AppColors.primaryText(isDark),
-                                      ),
-                                    ),
+                                    const SantaNotificationBadge(size: 62),
                                     const SizedBox(height: AppSpacing.md),
                                     Text(
                                       _onlyUnread ? s.notifEmptyUnread : s.notifEmptyAll,

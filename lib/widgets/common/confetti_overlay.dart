@@ -57,13 +57,13 @@ class _ConfettiOverlayWidgetState extends State<_ConfettiOverlayWidget>
   late final List<_ConfettiParticle> _particles;
 
   static const _palette = [
-    Color(0xFF10B981), // Emerald
-    Color(0xFF3B82F6), // Blue
-    Color(0xFFF59E0B), // Amber
-    Color(0xFF8B5CF6), // Purple
-    Color(0xFFEC4899), // Pink
-    Color(0xFF06B6D4), // Cyan
-    Color(0xFFFBBF24), // Gold
+    Color(0xFF2574D8), // Ice Blue
+    Color(0xFF63B3FF), // Soft Sky Blue
+    Color(0xFF0C2244), // Deep Navy
+    Color(0xFFE3EEF9), // Silver Frost
+    Color(0xFFFFFFFF), // Snow White
+    Color(0xFF38BDD6), // Glacier Cyan
+    Color(0xFFD13447), // Santa Red Accent
   ];
 
   @override

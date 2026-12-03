@@ -179,9 +179,9 @@ class _DigitalReceiptScreenState extends State<DigitalReceiptScreen> {
                                 begin: AlignmentDirectional.topStart,
                                 end: AlignmentDirectional.bottomEnd,
                                 colors: [
-                                  Color(0xFF1E3A8A),
-                                  Color(0xFF0F172A),
-                                  Color(0xFF064E3B),
+                                  Color(0xFF0C2244),
+                                  Color(0xFF16458A),
+                                  Color(0xFF2574D8),
                                 ],
                               ),
                             ),

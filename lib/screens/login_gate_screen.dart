@@ -10,6 +10,7 @@ import '../cubit/building_state.dart';
 import '../widgets/common/app_button.dart';
 import '../widgets/common/app_card.dart';
 import '../widgets/dialogs/admin_login_dialog.dart';
+import '../widgets/seasonal/winter_village_widgets.dart';
 
 class LoginGateScreen extends StatefulWidget {
   const LoginGateScreen({super.key});
@@ -75,21 +76,26 @@ class _LoginGateScreenState extends State<LoginGateScreen> {
         final isDark = state.isDarkMode;
 
         return Scaffold(
-          backgroundColor: isDark ? const Color(0xFF0A1124) : const Color(0xFFEEF2FF),
-          body: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: isDark
-                    ? const [Color(0xFF0A1124), AppColors.darkBg]
-                    : const [Color(0xFFEEF2FF), AppColors.lightBg],
-                stops: const [0.0, 0.45],
+          backgroundColor: AppColors.bgTop(isDark),
+          body: Stack(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [AppColors.bgTop(isDark), AppColors.bg(isDark)],
+                    stops: const [0.0, 0.45],
+                  ),
+                ),
               ),
-            ),
-            child: SafeArea(
+              Positioned.fill(
+                child: SnowfallOverlay(isDark: isDark, flakeCount: 50),
+              ),
+              SafeArea(
               child: Column(
                 children: [
+                  ChristmasLightsGarland(isDark: isDark, height: 16),
                   Padding(
                     padding: const EdgeInsetsDirectional.symmetric(
                       horizontal: AppSpacing.md,
@@ -140,11 +146,15 @@ class _LoginGateScreenState extends State<LoginGateScreen> {
                                     height: 64,
                                     decoration: BoxDecoration(
                                       gradient: const LinearGradient(
-                                        colors: [AppColors.primary, AppColors.emerald],
+                                        colors: [AppColors.primary, AppColors.burgundy],
                                         begin: AlignmentDirectional.topStart,
                                         end: AlignmentDirectional.bottomEnd,
                                       ),
                                       borderRadius: BorderRadius.circular(AppRadius.xl),
+                                      border: Border.all(
+                                        color: AppColors.champagneGoldLight.withValues(alpha: 0.65),
+                                        width: 1.2,
+                                      ),
                                       boxShadow: [
                                         BoxShadow(
                                           color: AppColors.primary.withValues(alpha: 0.32),
@@ -296,6 +306,7 @@ class _LoginGateScreenState extends State<LoginGateScreen> {
                 ],
               ),
             ),
+            ],
           ),
         );
       },

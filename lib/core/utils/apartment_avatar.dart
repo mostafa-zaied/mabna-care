@@ -32,12 +32,12 @@ class ApartmentAvatar extends StatelessWidget {
   ];
 
   static const _gradients = <List<Color>>[
-    [Color(0xFF2563EB), Color(0xFF10B981)],
-    [Color(0xFF3B82F6), Color(0xFF0EA5E9)],
-    [Color(0xFF0EA5E9), Color(0xFF14B8A6)],
-    [Color(0xFF059669), Color(0xFF0284C7)],
-    [Color(0xFF4F46E5), Color(0xFF2563EB)],
-    [Color(0xFF0D9488), Color(0xFF2563EB)],
+    [Color(0xFF164F9E), Color(0xFF3B8CE8)], // Deep Navy to Ice Blue
+    [Color(0xFF2574D8), Color(0xFF63B3FF)], // Ice Blue to Sky Blue
+    [Color(0xFF0C2244), Color(0xFF2574D8)], // Midnight Navy to Ice
+    [Color(0xFF0E7490), Color(0xFF38BDF8)], // Glacier Cyan to Sky
+    [Color(0xFF1D4ED8), Color(0xFF60A5FA)], // Frost Royal to Ice
+    [Color(0xFF0C2244), Color(0xFF38A3D1)], // Deep Navy to Arctic Blue
   ];
 
   @override

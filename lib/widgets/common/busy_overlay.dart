@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../seasonal/winter_village_widgets.dart';
 
 class BusyOverlay extends StatelessWidget {
   final bool busy;
@@ -24,20 +25,18 @@ class BusyOverlay extends StatelessWidget {
           Positioned.fill(
             child: AbsorbPointer(
               child: ColoredBox(
-                color: Colors.black.withValues(alpha: 0.32),
+                color: Colors.black.withValues(alpha: 0.34),
                 child: Center(
                   child: Container(
                     padding: const EdgeInsets.all(AppSpacing.lg),
                     decoration: BoxDecoration(
                       color: AppColors.card(isDark),
-                      borderRadius: BorderRadius.circular(AppRadius.lg),
-                      border: Border.all(color: AppColors.border(isDark)),
+                      borderRadius: BorderRadius.circular(AppRadius.xl),
+                      border: Border.all(
+                        color: AppColors.primaryLight.withValues(alpha: 0.45),
+                      ),
                     ),
-                    child: const SizedBox(
-                      width: 28,
-                      height: 28,
-                      child: CircularProgressIndicator(strokeWidth: 2.8),
-                    ),
+                    child: const FestiveLoadingSpinner(size: 36),
                   ),
                 ),
               ),

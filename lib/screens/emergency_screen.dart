@@ -459,9 +459,7 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: isDark
-                      ? const [Color(0xFF0A1124), AppColors.darkBg]
-                      : const [Color(0xFFEEF2FF), AppColors.lightBg],
+                  colors: [AppColors.bgTop(isDark), AppColors.bg(isDark)],
                   stops: const [0.0, 0.35],
                 ),
               ),
@@ -491,12 +489,12 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
                               begin: AlignmentDirectional.topStart,
                               end: AlignmentDirectional.bottomEnd,
                               colors: isDark
-                                  ? const [Color(0xFF0E2322), Color(0xFF10192D)]
-                                  : const [Color(0xFFECFDF5), Color(0xFFFFFFFF)],
+                                  ? const [Color(0xFF10284D), Color(0xFF0B1C38)]
+                                  : const [Color(0xFFEAF4FF), Color(0xFFFFFFFF)],
                             ),
                             borderRadius: BorderRadius.circular(AppRadius.xl),
                             border: Border.all(
-                              color: AppColors.emerald.withValues(alpha: 0.35),
+                              color: AppColors.primary.withValues(alpha: isDark ? 0.42 : 0.28),
                             ),
                             boxShadow: AppShadows.heroCard(isDark),
                           ),

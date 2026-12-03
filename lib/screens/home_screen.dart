@@ -18,6 +18,7 @@ import '../widgets/home/bill_summary_card.dart';
 import '../widgets/home/my_apartment_banner.dart';
 import '../widgets/home/top_bar.dart';
 import '../widgets/home/whatsapp_share_section.dart';
+import '../widgets/seasonal/winter_village_widgets.dart';
 
 class BuildingHomePage extends StatefulWidget {
   const BuildingHomePage({super.key});
@@ -113,7 +114,7 @@ class _BuildingHomePageState extends State<BuildingHomePage> {
         final s = state.s;
 
         if (state.loading) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: FestiveLoadingSpinner(size: 40));
         }
 
         if (m == null) {
@@ -229,9 +230,7 @@ class _BuildingHomePageState extends State<BuildingHomePage> {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: isDark
-                      ? const [Color(0xFF0A1124), AppColors.darkBg]
-                      : const [Color(0xFFEEF2FF), AppColors.lightBg],
+                  colors: [AppColors.bgTop(isDark), AppColors.bg(isDark)],
                   stops: const [0.0, 0.35],
                 ),
               ),

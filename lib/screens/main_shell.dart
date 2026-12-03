@@ -12,6 +12,7 @@ import '../widgets/common/app_side_menu.dart';
 import '../widgets/common/busy_overlay.dart';
 import '../widgets/common/desktop_sidebar.dart';
 import '../widgets/common/network_banner.dart';
+import '../widgets/seasonal/winter_village_widgets.dart';
 import 'admin_views_screen.dart';
 import 'analytics_screen.dart';
 import 'contacts_screen.dart';
@@ -178,9 +179,7 @@ class _MainShellState extends State<MainShell> with SingleTickerProviderStateMix
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: isDark
-                ? const [Color(0xFF0A1124), AppColors.darkBg]
-                : const [Color(0xFFEEF2FF), AppColors.lightBg],
+            colors: [AppColors.bgTop(isDark), AppColors.bg(isDark)],
             stops: const [0.0, 0.35],
           ),
         );
@@ -220,31 +219,51 @@ class _MainShellState extends State<MainShell> with SingleTickerProviderStateMix
 
               if (isWide) {
                 return Scaffold(
-                  backgroundColor: isDark ? const Color(0xFF0A1124) : const Color(0xFFEEF2FF),
-                  body: Container(
-                    decoration: bgDecoration,
-                    child: SafeArea(
-                      child: Row(
-                        children: [
-                          DesktopSidebar(
-                            cubit: cubit,
-                            state: state,
-                            extended: isExtended,
+                  backgroundColor: AppColors.bgTop(isDark),
+                  body: Stack(
+                    children: [
+                      Container(
+                        decoration: bgDecoration,
+                        child: SafeArea(
+                          child: Row(
+                            children: [
+                              DesktopSidebar(
+                                cubit: cubit,
+                                state: state,
+                                extended: isExtended,
+                              ),
+                              VerticalDivider(
+                                width: 1,
+                                thickness: 1,
+                                color: AppColors.border(isDark),
+                              ),
+                              Expanded(
+                                child: TweenAnimationBuilder<double>(
+                                  key: ValueKey(state.selectedNavIndex),
+                                  tween: Tween(begin: 0.0, end: 1.0),
+                                  duration: const Duration(milliseconds: 220),
+                                  curve: Curves.easeOutCubic,
+                                  builder: (context, value, child) => Opacity(
+                                    opacity: value,
+                                    child: Transform.translate(
+                                      offset: Offset(0, 6 * (1 - value)),
+                                      child: child,
+                                    ),
+                                  ),
+                                  child: IndexedStack(
+                                    index: state.selectedNavIndex,
+                                    children: screens,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                          VerticalDivider(
-                            width: 1,
-                            thickness: 1,
-                            color: AppColors.border(isDark),
-                          ),
-                          Expanded(
-                            child: IndexedStack(
-                              index: state.selectedNavIndex,
-                              children: screens,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
+                      Positioned.fill(
+                        child: SnowfallOverlay(isDark: isDark, flakeCount: 62),
+                      ),
+                    ],
                   ),
                 );
               }
@@ -263,11 +282,9 @@ class _MainShellState extends State<MainShell> with SingleTickerProviderStateMix
 
             final frontScaffold = Scaffold(
               extendBody: true,
-              backgroundColor: isDark ? const Color(0xFF0A1124) : const Color(0xFFEEF2FF),
+              backgroundColor: AppColors.bgTop(isDark),
               appBar: AppBar(
-                backgroundColor: isDark
-                    ? const Color(0xFF0A1124)
-                    : const Color(0xFFEEF2FF),
+                backgroundColor: AppColors.bgTop(isDark),
                 elevation: 0,
                 scrolledUnderElevation: 0,
                 toolbarHeight: 50,
@@ -328,9 +345,7 @@ class _MainShellState extends State<MainShell> with SingleTickerProviderStateMix
                                       color: AppColors.danger,
                                       borderRadius: BorderRadius.circular(99),
                                       border: Border.all(
-                                        color: isDark
-                                            ? const Color(0xFF0A1124)
-                                            : const Color(0xFFEEF2FF),
+                                        color: AppColors.bgTop(isDark),
                                         width: 1.5,
                                       ),
                                     ),
@@ -352,12 +367,32 @@ class _MainShellState extends State<MainShell> with SingleTickerProviderStateMix
                       ]
                     : null,
               ),
-              body: Container(
-                decoration: bgDecoration,
-                child: IndexedStack(
-                  index: state.selectedNavIndex,
-                  children: screens,
-                ),
+              body: Stack(
+                children: [
+                  Container(
+                    decoration: bgDecoration,
+                    child: TweenAnimationBuilder<double>(
+                      key: ValueKey(state.selectedNavIndex),
+                      tween: Tween(begin: 0.0, end: 1.0),
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOutCubic,
+                      builder: (context, value, child) => Opacity(
+                        opacity: value,
+                        child: Transform.translate(
+                          offset: Offset(0, 6 * (1 - value)),
+                          child: child,
+                        ),
+                      ),
+                      child: IndexedStack(
+                        index: state.selectedNavIndex,
+                        children: screens,
+                      ),
+                    ),
+                  ),
+                  Positioned.fill(
+                    child: SnowfallOverlay(isDark: isDark, flakeCount: 44),
+                  ),
+                ],
               ),
               bottomNavigationBar: _FloatingBottomNav(
                 selectedIndex: mobileBottomNavIndex,
@@ -426,8 +461,8 @@ class _MainShellState extends State<MainShell> with SingleTickerProviderStateMix
                         begin: AlignmentDirectional.topStart,
                         end: AlignmentDirectional.bottomEnd,
                         colors: isDark
-                            ? const [Color(0xFF0E1B36), Color(0xFF060B18)]
-                            : const [Color(0xFFE3ECFA), Color(0xFFF3F6FC)],
+                            ? const [Color(0xFF0C1F3E), Color(0xFF061022)]
+                            : const [Color(0xFFDFEEFF), Color(0xFFF2F8FF)],
                       ),
                     ),
                     child: Stack(

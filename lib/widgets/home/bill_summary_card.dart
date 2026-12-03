@@ -40,10 +40,10 @@ class BillSummaryCard extends StatelessWidget {
   });
 
   static const List<Color> _customAccentColors = [
-    Color(0xFF8B5CF6),
-    Color(0xFFEC4899),
-    Color(0xFF14B8A6),
-    Color(0xFFF97316),
+    AppColors.primary,
+    AppColors.deepNavy,
+    Color(0xFF0E8FA8),
+    AppColors.santaRed,
   ];
 
   Future<void> _showAddCustomExpenseDialog(BuildContext context) async {
@@ -432,16 +432,16 @@ class BillSummaryCard extends StatelessWidget {
               begin: AlignmentDirectional.topStart,
               end: AlignmentDirectional.bottomEnd,
               colors: isDark
-                  ? const [Color(0xFF131C31), Color(0xFF1A1838)]
-                  : const [Color(0xFFFFFFFF), Color(0xFFF2F4FF)],
+                  ? const [Color(0xFF12284B), Color(0xFF0C1C38)]
+                  : const [Color(0xFFFFFFFF), Color(0xFFEAF4FF)],
             ),
             borderRadius: BorderRadius.circular(AppRadius.xl),
             border: Border.all(
               color: isAptsHighlighted
                   ? AppColors.primary
                   : (isDark
-                      ? Colors.white.withValues(alpha: 0.08)
-                      : AppColors.primary.withValues(alpha: 0.14)),
+                      ? AppColors.silverFrost.withValues(alpha: 0.28)
+                      : AppColors.primary.withValues(alpha: 0.20)),
               width: isAptsHighlighted ? 1.6 : 1.0,
             ),
             boxShadow: isAptsHighlighted

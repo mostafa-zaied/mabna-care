@@ -137,10 +137,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             .fold<double>(0, (a, b) => a > b ? a : b);
 
         const customColors = [
-          Color(0xFF8B5CF6),
-          Color(0xFFEC4899),
-          Color(0xFF14B8A6),
-          Color(0xFFF97316),
+          AppColors.primary,
+          AppColors.deepNavy,
+          Color(0xFF0E8FA8),
+          AppColors.santaRed,
         ];
 
         final utilities = [
@@ -149,7 +149,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               icon: Icons.water_drop_rounded,
               label: selectedMonth.coreLabel('water', s.waterLabel),
               amount: selectedMonth.water,
-              color: const Color(0xFF06B6D4),
+              color: AppColors.water,
             ),
           if (!selectedMonth.isCoreHidden('elec'))
             (
