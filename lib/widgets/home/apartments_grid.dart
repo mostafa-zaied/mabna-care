@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -10,6 +9,7 @@ import '../../cubit/building_cubit.dart';
 import '../../cubit/building_state.dart';
 import '../../models/building_models.dart';
 import '../dialogs/apartment_payment_dialog.dart';
+import '../dialogs/extra_charges_dialog.dart';
 import 'apartment_card.dart';
 
 class ApartmentsGrid extends StatefulWidget {
@@ -45,346 +45,6 @@ class _ApartmentsGridState extends State<ApartmentsGrid> {
     ];
   }
 
-  Future<void> _showSpecialFeeDialog(
-    BuildContext context,
-    BuildingCubit cubit,
-  ) async {
-    final state = widget.state;
-    final month = widget.month;
-    final s = state.s;
-    final isDark = state.isDarkMode;
-    final nameCtrl = TextEditingController();
-    final amtCtrl = TextEditingController(text: '200');
-    final activeNums = _activeAptNums(state, month);
-    final closedNums = state.closedAptNums;
-    final allNums = [...activeNums, ...closedNums]..sort();
-
-    String targetMode = 'all'; // 'all' | 'closed' | 'custom'
-    String amountMode = 'per_apt'; // 'per_apt' | 'split'
-    final customSelected = <int>{...closedNums};
-    String? errMsg;
-    bool saving = false;
-
-    List<int> currentTargetNums() {
-      if (targetMode == 'all') return allNums;
-      if (targetMode == 'closed') return closedNums;
-      return customSelected.toList()..sort();
-    }
-
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) {
-          final targets = currentTargetNums();
-          final rawAmt = double.tryParse(amtCtrl.text.trim()) ?? 0;
-          final perApt = (amountMode == 'split' && targets.isNotEmpty)
-              ? (rawAmt / targets.length).ceil().toDouble()
-              : rawAmt;
-          final totalPreview = (perApt * targets.length).round();
-
-          return AlertDialog(
-            backgroundColor: AppColors.card(isDark),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.xl),
-            ),
-            title: Row(
-              children: [
-                const Icon(
-                  Icons.bolt_rounded,
-                  color: AppColors.amber,
-                  size: 20,
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                Expanded(
-                  child: Text(
-                    s.specialFeeDialogTitle,
-                    style: AppTypography.headline.copyWith(
-                      fontSize: 15,
-                      color: AppColors.textPrimary(isDark),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            content: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    TextField(
-                      controller: nameCtrl,
-                      enabled: !saving,
-                      decoration: InputDecoration(
-                        labelText: s.specialFeeNameLabel,
-                        hintText: s.specialFeeNameHint,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(
-                      s.specialFeeTargetLabel,
-                      style: AppTypography.caption.copyWith(
-                        color: AppColors.textSecondary(isDark),
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _choicePill(
-                            label: s.specialFeeTargetAll(allNums.length),
-                            selected: targetMode == 'all',
-                            isDark: isDark,
-                            onTap: saving
-                                ? null
-                                : () => setModalState(() => targetMode = 'all'),
-                          ),
-                        ),
-                        const SizedBox(width: 5),
-                        Expanded(
-                          child: _choicePill(
-                            label: s.specialFeeTargetClosed(closedNums.length),
-                            selected: targetMode == 'closed',
-                            isDark: isDark,
-                            onTap: saving
-                                ? null
-                                : () =>
-                                    setModalState(() => targetMode = 'closed'),
-                          ),
-                        ),
-                        const SizedBox(width: 5),
-                        Expanded(
-                          child: _choicePill(
-                            label: s.specialFeeTargetCustom,
-                            selected: targetMode == 'custom',
-                            isDark: isDark,
-                            onTap: saving
-                                ? null
-                                : () =>
-                                    setModalState(() => targetMode = 'custom'),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (targetMode == 'custom') ...[
-                      const SizedBox(height: AppSpacing.xs),
-                      Wrap(
-                        spacing: 5,
-                        runSpacing: 5,
-                        children: allNums.map((aptNum) {
-                          final sel = customSelected.contains(aptNum);
-                          final isClosedApt = closedNums.contains(aptNum);
-                          return FilterChip(
-                            label: Text(
-                              '${isClosedApt ? '🔒 ' : ''}${state.aptLabel(aptNum)}',
-                              style: AppTypography.caption.copyWith(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: sel
-                                    ? AppColors.amber
-                                    : AppColors.textSecondary(isDark),
-                              ),
-                            ),
-                            selected: sel,
-                            onSelected: saving
-                                ? null
-                                : (v) => setModalState(() {
-                                      if (v) {
-                                        customSelected.add(aptNum);
-                                      } else {
-                                        customSelected.remove(aptNum);
-                                      }
-                                    }),
-                            selectedColor:
-                                AppColors.amber.withValues(alpha: 0.16),
-                            checkmarkColor: AppColors.amber,
-                          );
-                        }).toList(),
-                      ),
-                    ],
-                    const SizedBox(height: AppSpacing.md),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _choicePill(
-                            label: s.specialFeeModePerApt,
-                            selected: amountMode == 'per_apt',
-                            isDark: isDark,
-                            onTap: saving
-                                ? null
-                                : () =>
-                                    setModalState(() => amountMode = 'per_apt'),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: _choicePill(
-                            label: s.specialFeeModeSplit,
-                            selected: amountMode == 'split',
-                            isDark: isDark,
-                            onTap: saving
-                                ? null
-                                : () =>
-                                    setModalState(() => amountMode = 'split'),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    TextField(
-                      controller: amtCtrl,
-                      enabled: !saving,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp(r'[0-9]')),
-                      ],
-                      onChanged: (_) => setModalState(() {}),
-                      decoration: InputDecoration(
-                        labelText: amountMode == 'split'
-                            ? s.specialFeeAmountTotalLabel
-                            : s.specialFeeAmountPerAptLabel,
-                        hintText: '200',
-                      ),
-                    ),
-                    if (targets.isNotEmpty && perApt > 0) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.emerald.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(AppRadius.md),
-                          border: Border.all(
-                            color: AppColors.emerald.withValues(alpha: 0.30),
-                          ),
-                        ),
-                        child: Text(
-                          s.specialFeePreviewLine(
-                            perApt.round(),
-                            targets.length,
-                            totalPreview,
-                          ),
-                          textAlign: TextAlign.center,
-                          style: AppTypography.caption.copyWith(
-                            color: AppColors.emeraldText(isDark),
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                    ],
-                    if (errMsg != null) ...[
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        errMsg!,
-                        style: AppTypography.caption.copyWith(
-                          color: AppColors.danger,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: saving ? null : () => Navigator.pop(ctx),
-                child: Text(s.cancel),
-              ),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.amber,
-                  foregroundColor: const Color(0xFF0F172A),
-                ),
-                onPressed: saving
-                    ? null
-                    : () async {
-                        final cleanName = nameCtrl.text.trim();
-                        if (cleanName.isEmpty ||
-                            perApt <= 0 ||
-                            targets.isEmpty) {
-                          setModalState(() => errMsg = s.errEmergencyInput);
-                          return;
-                        }
-                        setModalState(() {
-                          saving = true;
-                          errMsg = null;
-                        });
-                        final ok = await cubit.addSpecialAptFees(
-                          aptNums: targets,
-                          label: cleanName,
-                          amount: perApt,
-                        );
-                        if (ok && ctx.mounted) {
-                          Navigator.pop(ctx);
-                        } else if (ctx.mounted) {
-                          setModalState(() => saving = false);
-                        }
-                      },
-                child: saving
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(
-                        s.specialFeeApplyBtn,
-                        style: const TextStyle(fontWeight: FontWeight.w800),
-                      ),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-
-    Future.delayed(const Duration(milliseconds: 350), () {
-      nameCtrl.dispose();
-      amtCtrl.dispose();
-    });
-  }
-
-  Widget _choicePill({
-    required String label,
-    required bool selected,
-    required bool isDark,
-    required VoidCallback? onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected
-              ? AppColors.primary.withValues(alpha: 0.16)
-              : AppColors.surface(isDark),
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(
-            color: selected ? AppColors.primary : AppColors.border(isDark),
-          ),
-        ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppTypography.caption.copyWith(
-            fontSize: 11,
-            fontWeight: FontWeight.w800,
-            color: selected
-                ? AppColors.primaryText(isDark)
-                : AppColors.textSecondary(isDark),
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = widget.state;
@@ -393,14 +53,8 @@ class _ApartmentsGridState extends State<ApartmentsGrid> {
     final isDark = state.isDarkMode;
     final activeAptNums = _activeAptNums(state, month);
     final activeCount = activeAptNums.length;
-    final allAptNums = [...activeAptNums, ...state.closedAptNums];
     final paidCount =
         activeAptNums.where((n) => month.payments.containsKey(n)).length;
-    int passSetCount = 0;
-    for (final aptNum in allAptNums) {
-      if (state.apartmentHasPasscode[aptNum] == true) passSetCount++;
-    }
-    final totalPassTarget = allAptNums.length;
     final progress =
         activeCount > 0 ? (paidCount / activeCount).clamp(0.0, 1.0) : 0.0;
     final effectiveTab = state.closedAptNums.isEmpty ? 0 : _selectedTab;
@@ -457,9 +111,9 @@ class _ApartmentsGridState extends State<ApartmentsGrid> {
                 children: [
                   if (state.isAdminAuthenticated)
                     InkWell(
-                      onTap: () => _showSpecialFeeDialog(
-                        context,
-                        context.read<BuildingCubit>(),
+                      onTap: () => showExtraChargesDialog(
+                        context: context,
+                        cubit: context.read<BuildingCubit>(),
                       ),
                       borderRadius: BorderRadius.circular(AppRadius.pill),
                       child: Container(
@@ -493,53 +147,6 @@ class _ApartmentsGridState extends State<ApartmentsGrid> {
                             ),
                           ],
                         ),
-                      ),
-                    ),
-                  if (state.isOwnerAdmin && state.requireAptPassOnOpen)
-                    Container(
-                      padding: const EdgeInsetsDirectional.symmetric(
-                        horizontal: 9,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: (passSetCount == totalPassTarget
-                                ? AppColors.emerald
-                                : AppColors.amber)
-                            .withValues(alpha: isDark ? 0.14 : 0.10),
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
-                        border: Border.all(
-                          color: (passSetCount == totalPassTarget
-                                  ? AppColors.emerald
-                                  : AppColors.amber)
-                              .withValues(alpha: 0.32),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            passSetCount == totalPassTarget
-                                ? Icons.lock_rounded
-                                : Icons.vpn_key_outlined,
-                            size: 13,
-                            color: passSetCount == totalPassTarget
-                                ? AppColors.emeraldText(isDark)
-                                : AppColors.amber,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            s.adminPasscodeSetCounter(
-                              passSetCount,
-                              totalPassTarget,
-                            ),
-                            style: AppTypography.caption.copyWith(
-                              color: passSetCount == totalPassTarget
-                                  ? AppColors.emeraldText(isDark)
-                                  : AppColors.amber,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ],
                       ),
                     ),
                   Container(
@@ -741,10 +348,13 @@ class _ApartmentsGridState extends State<ApartmentsGrid> {
     final s = state.s;
     final cubit = context.read<BuildingCubit>();
     final fees = state.specialAptFees.where((f) => f.aptNum == aptNum).toList();
+    final extraCharges = widget.month.extraChargesFor(aptNum);
+    final extraSum = widget.month.extraTotalFor(aptNum);
     final pendingSum = fees
-        .where((f) => !f.isPaid)
-        .fold<double>(0, (sum, f) => sum + f.amount)
-        .round();
+            .where((f) => !f.isPaid)
+            .fold<double>(0, (sum, f) => sum + f.amount)
+            .round() +
+        extraSum;
     final hasDue = pendingSum > 0;
     final accent = hasDue ? AppColors.amber : AppColors.emeraldText(isDark);
 
@@ -901,6 +511,49 @@ class _ApartmentsGridState extends State<ApartmentsGrid> {
               ),
             ],
           ),
+          if (extraCharges.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            for (final charge in extraCharges) ...[
+              Container(
+                margin: const EdgeInsets.only(bottom: 5),
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: AppSpacing.sm,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.surface(isDark),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  border: Border.all(color: AppColors.border(isDark)),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '• ${charge.reason} (${s.currency(charge.amount.round())})',
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.textPrimary(isDark),
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    if (state.isAdminAuthenticated) ...[
+                      const SizedBox(width: 6),
+                      InkWell(
+                        onTap: state.busy
+                            ? null
+                            : () => cubit.deleteExtraCharge(charge.id),
+                        child: Icon(
+                          Icons.close_rounded,
+                          size: 16,
+                          color: AppColors.dangerText(isDark),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ],
           if (fees.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sm),
             for (final fee in fees) ...[

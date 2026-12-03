@@ -65,6 +65,13 @@ class _ExtraChargesScreenState extends State<ExtraChargesScreen> {
         final s = state.s;
         final isDark = state.isDarkMode;
         final month = state.currentMonth;
+        final closedSet = state.closedAptNums.toSet();
+        final maxClosed =
+            closedSet.isEmpty ? 0 : closedSet.reduce((a, b) => a > b ? a : b);
+        final activeBase = month?.aptsCount ?? 13;
+        final totalApts = (activeBase + closedSet.length) > maxClosed
+            ? (activeBase + closedSet.length)
+            : maxClosed;
 
         return BusyOverlay(
           busy: state.busy,
@@ -133,10 +140,10 @@ class _ExtraChargesScreenState extends State<ExtraChargesScreen> {
                                     TextButton(
                                       onPressed: () {
                                         setState(() {
-                                          if (_selectedApts.length == month.aptsCount) {
+                                          if (_selectedApts.length == totalApts) {
                                             _selectedApts.clear();
                                           } else {
-                                            for (int i = 1; i <= month.aptsCount; i++) {
+                                            for (int i = 1; i <= totalApts; i++) {
                                               _selectedApts.add(i);
                                             }
                                           }
@@ -151,7 +158,7 @@ class _ExtraChargesScreenState extends State<ExtraChargesScreen> {
                                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                       ),
                                       child: Text(
-                                        _selectedApts.length == month.aptsCount
+                                        _selectedApts.length == totalApts
                                             ? s.deselectAllBtn
                                             : s.selectAllBtn,
                                         style: AppTypography.caption.copyWith(
@@ -166,13 +173,14 @@ class _ExtraChargesScreenState extends State<ExtraChargesScreen> {
                                 Wrap(
                                   spacing: AppSpacing.xs,
                                   runSpacing: AppSpacing.xs,
-                                  children: List.generate(month.aptsCount, (i) {
+                                  children: List.generate(totalApts, (i) {
                                     final aptNum = i + 1;
                                     final selected = _selectedApts.contains(aptNum);
+                                    final isClosedApt = closedSet.contains(aptNum);
                                     return FilterChip(
                                       selected: selected,
                                       label: Text(
-                                        state.aptLabel(aptNum),
+                                        '${isClosedApt ? '🔒 ' : ''}${state.aptLabel(aptNum)}',
                                         style: AppTypography.caption.copyWith(
                                           color: selected
                                               ? AppColors.onPrimaryAction(isDark)
