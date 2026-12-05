@@ -3720,6 +3720,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'✅ Building access code updated successfully'**
   String get buildingCodeSavedToast;
+
+  /// No description provided for @paidCashBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in Cash'**
+  String get paidCashBtn;
+
+  /// No description provided for @paidCashBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in Cash'**
+  String get paidCashBadge;
+
+  /// No description provided for @orDividerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get orDividerLabel;
 }
 
 class _AppLocalizationsDelegate

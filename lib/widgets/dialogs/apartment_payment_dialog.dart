@@ -203,16 +203,17 @@ Future<void> showApartmentPaymentDialog({
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(
-                              Icons.check_circle_outline_rounded,
+                              Icons.payments_rounded,
                               size: 18,
                               color: AppColors.emeraldText(isDark),
                             ),
                             const SizedBox(width: AppSpacing.xs),
                             Flexible(
                               child: Text(
-                                s.noReceiptAttached,
+                                s.paidCashBadge,
                                 style: AppTypography.label.copyWith(
                                   color: AppColors.emeraldText(isDark),
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ),
@@ -287,6 +288,7 @@ Future<void> showApartmentPaymentDialog({
   String? pickedName;
   String? errMsg;
   bool submitting = false;
+  bool submittingCash = false;
   bool pickingImage = false;
   const instaPayPhone = '01021950445';
 
@@ -549,7 +551,7 @@ Future<void> showApartmentPaymentDialog({
                 const SizedBox(height: AppSpacing.xs),
                 InkWell(
                   borderRadius: BorderRadius.circular(AppRadius.lg),
-                  onTap: (pickingImage || submitting)
+                  onTap: (pickingImage || submitting || submittingCash)
                       ? null
                       : () async {
                           final XFile? file = await picker.pickImage(
@@ -687,14 +689,115 @@ Future<void> showApartmentPaymentDialog({
                     ),
                   ),
                 ],
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.md),
 
-                // Action Row: Cancel + Confirm Payment
+                // Divider ("or") + Paid in Cash button (available for both resident & admin)
+                Row(
+                  children: [
+                    Expanded(child: Divider(height: 1, color: AppColors.border(isDark))),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                      child: Text(
+                        s.orDividerLabel,
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.textSecondary(isDark),
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    Expanded(child: Divider(height: 1, color: AppColors.border(isDark))),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                OutlinedButton.icon(
+                  onPressed: (submitting || submittingCash || pickingImage)
+                      ? null
+                      : () async {
+                          setModalState(() {
+                            submittingCash = true;
+                            errMsg = null;
+                          });
+                          final resErr = await cubit.submitPayment(
+                            aptNum: aptNum,
+                            passcode: cubit.state.savedAptPass ?? '',
+                            imageBytes: null,
+                            fileName: null,
+                          );
+                          if (resErr != null) {
+                            if (ctx.mounted) {
+                              setModalState(() {
+                                submittingCash = false;
+                                errMsg = resErr;
+                              });
+                            }
+                            return;
+                          }
+                          if (ctx.mounted) Navigator.pop(ctx);
+                          if (context.mounted) {
+                            final latestState = cubit.state;
+                            final updatedMonth = latestState.currentMonth ?? month;
+                            final newPayment = updatedMonth.payments[aptNum] ??
+                                PaymentRecord(
+                                  aptNum: aptNum,
+                                  fileName: '',
+                                  paidAt: DateTime.now(),
+                                );
+                            showDigitalReceiptScreen(
+                              context: context,
+                              state: latestState,
+                              month: updatedMonth,
+                              aptNum: aptNum,
+                              payment: newPayment,
+                              celebrate: true,
+                            );
+                          }
+                        },
+                  icon: submittingCash
+                      ? SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.emeraldText(isDark),
+                          ),
+                        )
+                      : Icon(
+                          Icons.payments_outlined,
+                          size: 18,
+                          color: AppColors.emeraldText(isDark),
+                        ),
+                  label: Text(
+                    submittingCash ? s.uploadingBtn : s.paidCashBtn,
+                    style: AppTypography.label.copyWith(
+                      color: AppColors.emeraldText(isDark),
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.emerald.withValues(alpha: isDark ? 0.14 : 0.08),
+                    side: BorderSide(
+                      color: AppColors.emerald.withValues(alpha: 0.45),
+                      width: 1.2,
+                    ),
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      vertical: 12,
+                      horizontal: AppSpacing.md,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+
+                // Action Row: Cancel + Confirm Payment (with receipt)
                 Row(
                   children: [
                     Expanded(
                       child: TextButton(
-                        onPressed: submitting ? null : () => Navigator.pop(ctx),
+                        onPressed: (submitting || submittingCash)
+                            ? null
+                            : () => Navigator.pop(ctx),
                         style: TextButton.styleFrom(
                           padding: const EdgeInsetsDirectional.symmetric(vertical: AppSpacing.md),
                           shape: RoundedRectangleBorder(
@@ -718,7 +821,7 @@ Future<void> showApartmentPaymentDialog({
                             : s.confirmPaymentBtn.replaceAll('✅', '').trim(),
                         icon: Icons.check_rounded,
                         loading: submitting,
-                        onPressed: (submitting || pickingImage)
+                        onPressed: (submitting || submittingCash || pickingImage)
                             ? null
                             : () async {
                                 if (pickedBytes == null) {

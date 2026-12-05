@@ -1005,5 +1005,8 @@
   "requireLoginGateDescOff": "Disabled: Anyone with the link can browse building details without an access code.",
   "newBuildingCodeLabel": "Change Building Access Code (min 4 chars)",
   "saveBuildingCodeBtn": "Save Code",
-  "buildingCodeSavedToast": "✅ Building access code updated successfully"
+  "buildingCodeSavedToast": "✅ Building access code updated successfully",
+  "paidCashBtn": "Paid in Cash",
+  "paidCashBadge": "Paid in Cash",
+  "orDividerLabel": "or"
 }

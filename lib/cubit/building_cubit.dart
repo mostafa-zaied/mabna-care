@@ -1010,15 +1010,19 @@ class BuildingCubit extends Cubit<BuildingState> {
   }) async {
     final m = state.currentMonth;
     if (m == null) return state.s.errNoMonth;
+    final actingAsAdmin = state.isAdminOpen && state.adminPass.trim().isNotEmpty;
+    final effectivePass = actingAsAdmin ? state.adminPass.trim() : passcode;
     final err = await _service.submitApartmentPayment(
       month: m,
       aptNum: aptNum,
-      passcode: passcode,
+      passcode: effectivePass,
       imageBytes: imageBytes,
       fileName: fileName,
     );
     if (err == null) {
-      await _saveAptSession(aptNum, passcode.trim());
+      if (!actingAsAdmin) {
+        await _saveAptSession(aptNum, passcode.trim());
+      }
       await loadData(preserveMonthIndex: state.selectedMonthIndex);
       // Auto-notify all residents that an apartment paid
       _triggerAutoPush(
@@ -1029,7 +1033,8 @@ class BuildingCubit extends Cubit<BuildingState> {
       );
       return null;
     }
-    if (aptNum == state.myAptNum &&
+    if (!actingAsAdmin &&
+        aptNum == state.myAptNum &&
         (err == 'err_wrong_apt_pass' || err.startsWith('err_wrong_apt_pass_hint:'))) {
       await _clearSavedAptPass();
     }

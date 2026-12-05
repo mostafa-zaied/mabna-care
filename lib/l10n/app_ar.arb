@@ -602,5 +602,8 @@
   "requireLoginGateDescOff": "موقوف: يمكن لأي شخص يملك الرابط تصفح صفحة العمارة بدون إدخال كود.",
   "newBuildingCodeLabel": "تغيير كود دخول العمارة (4 أحرف/أرقام على الأقل)",
   "saveBuildingCodeBtn": "حفظ الكود",
-  "buildingCodeSavedToast": "✅ تم تحديث كود دخول العمارة بنجاح"
+  "buildingCodeSavedToast": "✅ تم تحديث كود دخول العمارة بنجاح",
+  "paidCashBtn": "تم الدفع كاش",
+  "paidCashBadge": "تم الدفع كاش",
+  "orDividerLabel": "أو"
 }

@@ -2025,4 +2025,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get buildingCodeSavedToast => '✅ تم تحديث كود دخول العمارة بنجاح';
+
+  @override
+  String get paidCashBtn => 'تم الدفع كاش';
+
+  @override
+  String get paidCashBadge => 'تم الدفع كاش';
+
+  @override
+  String get orDividerLabel => 'أو';
 }

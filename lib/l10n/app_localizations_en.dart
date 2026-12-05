@@ -2042,4 +2042,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get buildingCodeSavedToast =>
       '✅ Building access code updated successfully';
+
+  @override
+  String get paidCashBtn => 'Paid in Cash';
+
+  @override
+  String get paidCashBadge => 'Paid in Cash';
+
+  @override
+  String get orDividerLabel => 'or';
 }
