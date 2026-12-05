@@ -59,6 +59,9 @@ class _ApartmentProfileScreenState extends State<ApartmentProfileScreen> {
   final _oldPassCtrl = TextEditingController();
   final _newPassCtrl = TextEditingController();
   final _confirmPassCtrl = TextEditingController();
+  bool _obscureOld = true;
+  bool _obscureNew = true;
+  bool _obscureConfirm = true;
 
   bool _savingProfile = false;
   bool _savingPass = false;
@@ -603,7 +606,7 @@ class _ApartmentProfileScreenState extends State<ApartmentProfileScreen> {
                             const SizedBox(height: AppSpacing.md),
                             TextField(
                               controller: _oldPassCtrl,
-                              obscureText: true,
+                              obscureText: _obscureOld,
                               enabled: !_savingPass,
                               decoration: InputDecoration(
                                 labelText: s.currentPassLabel,
@@ -611,33 +614,66 @@ class _ApartmentProfileScreenState extends State<ApartmentProfileScreen> {
                                   Icons.lock_outline_rounded,
                                   size: 18,
                                 ),
+                                suffixIcon: IconButton(
+                                  onPressed: () => setState(
+                                    () => _obscureOld = !_obscureOld,
+                                  ),
+                                  icon: Icon(
+                                    _obscureOld
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined,
+                                    size: 18,
+                                  ),
+                                ),
                               ),
                             ),
                             const SizedBox(height: AppSpacing.sm),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: TextField(
-                                    controller: _newPassCtrl,
-                                    obscureText: true,
-                                    enabled: !_savingPass,
-                                    decoration: InputDecoration(
-                                      labelText: s.newPassLabel,
-                                    ),
+                            TextField(
+                              controller: _newPassCtrl,
+                              obscureText: _obscureNew,
+                              enabled: !_savingPass,
+                              decoration: InputDecoration(
+                                labelText: s.newPassLabel,
+                                prefixIcon: const Icon(
+                                  Icons.vpn_key_outlined,
+                                  size: 18,
+                                ),
+                                suffixIcon: IconButton(
+                                  onPressed: () => setState(
+                                    () => _obscureNew = !_obscureNew,
+                                  ),
+                                  icon: Icon(
+                                    _obscureNew
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined,
+                                    size: 18,
                                   ),
                                 ),
-                                const SizedBox(width: AppSpacing.sm),
-                                Expanded(
-                                  child: TextField(
-                                    controller: _confirmPassCtrl,
-                                    obscureText: true,
-                                    enabled: !_savingPass,
-                                    decoration: InputDecoration(
-                                      labelText: s.confirmNewPassLabel,
-                                    ),
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            TextField(
+                              controller: _confirmPassCtrl,
+                              obscureText: _obscureConfirm,
+                              enabled: !_savingPass,
+                              decoration: InputDecoration(
+                                labelText: s.confirmNewPassLabel,
+                                prefixIcon: const Icon(
+                                  Icons.verified_user_outlined,
+                                  size: 18,
+                                ),
+                                suffixIcon: IconButton(
+                                  onPressed: () => setState(
+                                    () => _obscureConfirm = !_obscureConfirm,
+                                  ),
+                                  icon: Icon(
+                                    _obscureConfirm
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined,
+                                    size: 18,
                                   ),
                                 ),
-                              ],
+                              ),
                             ),
                             if (_passError != null) ...[
                               const SizedBox(height: AppSpacing.xs),
