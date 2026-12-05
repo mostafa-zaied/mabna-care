@@ -38,17 +38,11 @@ class TopBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsetsDirectional.symmetric(
         horizontal: AppSpacing.md,
-        vertical: AppSpacing.md,
+        vertical: 10,
       ),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: isDark
-              ? [AppColors.darkCardElevated, AppColors.darkCard]
-              : [Colors.white, AppColors.lightCardElevated],
-        ),
-        borderRadius: BorderRadius.circular(AppRadius.xl),
+        color: AppColors.card(isDark),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(
           color: isDark
               ? Colors.white.withValues(alpha: 0.08)
@@ -56,18 +50,22 @@ class TopBar extends StatelessWidget {
         ),
         boxShadow: AppShadows.card(isDark),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: AppSpacing.sm,
+        runSpacing: AppSpacing.xs,
         children: [
-          // Top row: Brand identity + Quick controls
+          // Brand identity (compact single-row)
           Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 34,
-                height: 34,
+                width: 32,
+                height: 32,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [AppColors.primary, AppColors.primaryLight],
+                    colors: [AppColors.deepNavy, AppColors.primary],
                     begin: AlignmentDirectional.topStart,
                     end: AlignmentDirectional.bottomEnd,
                   ),
@@ -80,91 +78,33 @@ class TopBar extends StatelessWidget {
                 ),
                 child: const Icon(
                   Icons.apartment_rounded,
-                  size: 18,
+                  size: 17,
                   color: Colors.white,
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: _SecretAdminTitle(
-                  title: s.appTitle,
-                  style: AppTypography.headline.copyWith(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary(isDark),
-                  ),
-                  onSecretTap: onToggleAdmin,
+              _SecretAdminTitle(
+                title: s.appTitle,
+                style: AppTypography.headline.copyWith(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.textPrimary(isDark),
                 ),
+                onSecretTap: onToggleAdmin,
               ),
-              if (state.isAdminAuthenticated) ...[
-                const SizedBox(width: AppSpacing.xs),
-                // Compact admin edit capsule
-                Container(
-                  padding: const EdgeInsetsDirectional.all(3),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface(isDark),
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                    border: Border.all(color: AppColors.border(isDark)),
-                  ),
-                  child: InkWell(
-                    onTap: onToggleAdmin,
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      padding: const EdgeInsetsDirectional.symmetric(
-                        horizontal: 11,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: state.isAdminOpen
-                            ? AppColors.primary.withValues(alpha: 0.20)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            state.isAdminOpen ? Icons.check_rounded : Icons.tune_rounded,
-                            size: 14,
-                            color: state.isAdminOpen
-                                ? AppColors.primaryText(isDark)
-                                : AppColors.textSecondary(isDark),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            _cleanLabel(state.isAdminOpen ? s.closeBtn : s.editBtn),
-                            style: AppTypography.caption.copyWith(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                              color: state.isAdminOpen
-                                  ? AppColors.primaryText(isDark)
-                                  : AppColors.textPrimary(isDark),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
             ],
           ),
 
-          const SizedBox(height: AppSpacing.sm + 2),
-          Divider(height: 1, color: AppColors.border(isDark)),
-          const SizedBox(height: AppSpacing.sm + 2),
-
-          // Bottom row: Month selector
+          // Right cluster: Month selector pill + Admin edit capsule
           Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              // Month & Year selector
               Container(
                 padding: const EdgeInsetsDirectional.only(
-                  start: AppSpacing.sm + 2,
-                  end: AppSpacing.xs,
-                  top: 4,
-                  bottom: 4,
+                  start: 10,
+                  end: 6,
+                  top: 3,
+                  bottom: 3,
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.surface(isDark),
@@ -179,7 +119,7 @@ class TopBar extends StatelessWidget {
                       size: 14,
                       color: AppColors.primaryText(isDark),
                     ),
-                    const SizedBox(width: AppSpacing.xs),
+                    const SizedBox(width: 5),
                     DropdownButtonHideUnderline(
                       child: DropdownButton<int>(
                         value: state.selectedMonthIndex,
@@ -188,12 +128,13 @@ class TopBar extends StatelessWidget {
                         borderRadius: BorderRadius.circular(AppRadius.md),
                         icon: Icon(
                           Icons.keyboard_arrow_down_rounded,
-                          size: 17,
+                          size: 16,
                           color: AppColors.textSecondary(isDark),
                         ),
-                        style: AppTypography.label.copyWith(
+                        style: AppTypography.caption.copyWith(
+                          fontSize: 12,
                           color: AppColors.textPrimary(isDark),
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                         ),
                         items: List.generate(state.months.length, (i) {
                           final item = state.months[i];
@@ -210,6 +151,54 @@ class TopBar extends StatelessWidget {
                   ],
                 ),
               ),
+              if (state.isAdminAuthenticated) ...[
+                const SizedBox(width: AppSpacing.xs),
+                InkWell(
+                  onTap: onToggleAdmin,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: state.isAdminOpen
+                          ? AppColors.primary.withValues(alpha: 0.18)
+                          : AppColors.surface(isDark),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                      border: Border.all(
+                        color: state.isAdminOpen
+                            ? AppColors.primary.withValues(alpha: 0.45)
+                            : AppColors.border(isDark),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          state.isAdminOpen ? Icons.check_rounded : Icons.tune_rounded,
+                          size: 14,
+                          color: state.isAdminOpen
+                              ? AppColors.primaryText(isDark)
+                              : AppColors.textSecondary(isDark),
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          _cleanLabel(state.isAdminOpen ? s.closeBtn : s.editBtn),
+                          style: AppTypography.caption.copyWith(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                            color: state.isAdminOpen
+                                ? AppColors.primaryText(isDark)
+                                : AppColors.textPrimary(isDark),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ],

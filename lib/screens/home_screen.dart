@@ -279,17 +279,17 @@ class _BuildingHomePageState extends State<BuildingHomePage> {
                           onToggleAdmin: () => _toggleAdminPanel(cubit, state),
                         ),
                         if (state.announcement.trim().isNotEmpty) ...[
-                          const SizedBox(height: AppSpacing.md),
+                          const SizedBox(height: AppSpacing.sm + 2),
                           Container(
                             padding: const EdgeInsetsDirectional.symmetric(
                               horizontal: AppSpacing.md,
                               vertical: AppSpacing.sm + 2,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.amber.withValues(alpha: isDark ? 0.14 : 0.12),
+                              color: AppColors.amber.withValues(alpha: isDark ? 0.14 : 0.10),
                               borderRadius: BorderRadius.circular(AppRadius.lg),
                               border: Border.all(
-                                color: AppColors.amber.withValues(alpha: 0.45),
+                                color: AppColors.amber.withValues(alpha: 0.40),
                               ),
                             ),
                             child: Row(
@@ -297,14 +297,14 @@ class _BuildingHomePageState extends State<BuildingHomePage> {
                                 Icon(
                                   Icons.campaign_rounded,
                                   size: 18,
-                                  color: isDark ? AppColors.amber : AppColors.amberDarkText,
+                                  color: AppColors.warningText(isDark),
                                 ),
                                 const SizedBox(width: AppSpacing.sm),
                                 Expanded(
                                   child: Text(
                                     state.announcement.trim(),
                                     style: AppTypography.label.copyWith(
-                                      color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+                                      color: AppColors.textPrimary(isDark),
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
@@ -313,81 +313,7 @@ class _BuildingHomePageState extends State<BuildingHomePage> {
                             ),
                           ),
                         ],
-                        if (m.hasDueDate && m.unpaidCount > 0) ...[
-                          const SizedBox(height: AppSpacing.md),
-                          Builder(
-                            builder: (_) {
-                              final pastDue = m.isPastDue;
-                              final bannerColor = pastDue ? AppColors.danger : AppColors.primary;
-                              final textColor = pastDue
-                                  ? AppColors.dangerText(isDark)
-                                  : AppColors.primaryText(isDark);
-                              return Container(
-                                padding: const EdgeInsetsDirectional.symmetric(
-                                  horizontal: AppSpacing.md,
-                                  vertical: AppSpacing.sm + 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: bannerColor.withValues(alpha: isDark ? 0.14 : 0.09),
-                                  borderRadius: BorderRadius.circular(AppRadius.lg),
-                                  border: Border.all(
-                                    color: bannerColor.withValues(alpha: pastDue ? 0.5 : 0.35),
-                                  ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      pastDue
-                                          ? Icons.warning_amber_rounded
-                                          : Icons.event_available_rounded,
-                                      size: 18,
-                                      color: textColor,
-                                    ),
-                                    const SizedBox(width: AppSpacing.sm),
-                                    Expanded(
-                                      child: Text(
-                                        pastDue
-                                            ? s.dueDatePassedBanner(m.monthNum, m.dueDay)
-                                            : s.dueDateBanner(m.monthNum, m.dueDay),
-                                        style: AppTypography.label.copyWith(
-                                          color: isDark
-                                              ? AppColors.darkTextPrimary
-                                              : AppColors.lightTextPrimary,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                    ),
-                                    if (pastDue) ...[
-                                      const SizedBox(width: AppSpacing.xs),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 3,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.danger.withValues(alpha: 0.2),
-                                          borderRadius: BorderRadius.circular(AppRadius.pill),
-                                          border: Border.all(
-                                            color: AppColors.danger.withValues(alpha: 0.45),
-                                          ),
-                                        ),
-                                        child: Text(
-                                          s.overdueCountPill(m.unpaidCount),
-                                          style: AppTypography.caption.copyWith(
-                                            fontSize: 10.5,
-                                            fontWeight: FontWeight.w800,
-                                            color: AppColors.dangerText(isDark),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
-                        ],
-                        const SizedBox(height: AppSpacing.lg),
+                        const SizedBox(height: AppSpacing.md),
                         if (isDesktopDash)
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,

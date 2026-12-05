@@ -228,313 +228,499 @@ class BillSummaryCard extends StatelessWidget {
     final isDark = state.isDarkMode;
     final isAptsHighlighted = state.highlightedKey == 'apts';
 
+    final waterLabel = month.coreLabel('water', s.waterLabel);
+    final elecLabel = month.coreLabel('elec', s.elecLabel);
+    final elevLabel = month.coreLabel('elev', s.elevLabel);
+    final cleanLabel = month.coreLabel('clean', s.cleanLabel);
+
+    final bentoItems = <({
+      String label,
+      String value,
+      Color color,
+      IconData icon,
+      bool highlighted,
+    })>[
+      if (!month.isCoreHidden('water'))
+        (
+          label: waterLabel,
+          value: s.currency(month.water.toInt()),
+          color: AppColors.water,
+          icon: Icons.water_drop_outlined,
+          highlighted: state.highlightedKey == 'water',
+        ),
+      if (!month.isCoreHidden('elec'))
+        (
+          label: elecLabel,
+          value: s.currency(month.elec.toInt()),
+          color: AppColors.electricity,
+          icon: Icons.bolt_outlined,
+          highlighted: state.highlightedKey == 'elec',
+        ),
+      if (!month.isCoreHidden('elev'))
+        (
+          label: elevLabel,
+          value: s.currency(month.elev.toInt()),
+          color: AppColors.elevator,
+          icon: Icons.elevator_outlined,
+          highlighted: state.highlightedKey == 'elev',
+        ),
+      if (!month.isCoreHidden('clean'))
+        (
+          label: cleanLabel,
+          value: s.currency(month.clean.toInt()),
+          color: AppColors.cleaning,
+          icon: Icons.cleaning_services_outlined,
+          highlighted: state.highlightedKey == 'clean',
+        ),
+      for (int i = 0; i < month.customExpenses.length; i++)
+        (
+          label: month.customExpenses[i].name,
+          value: s.currency(month.customExpenses[i].amount.toInt()),
+          color: _customAccentColors[i % _customAccentColors.length],
+          icon: Icons.receipt_long_outlined,
+          highlighted: false,
+        ),
+    ];
+
+    final hasWaterReceipt =
+        (month.waterReceiptUrl != null && month.waterReceiptUrl!.isNotEmpty) ||
+            month.waterLocalBytes != null;
+    final hasElecReceipt =
+        (month.elecReceiptUrl != null && month.elecReceiptUrl!.isNotEmpty) ||
+            month.elecLocalBytes != null;
+    final hasReceiptsBar =
+        state.isAdminAuthenticated || hasWaterReceipt || hasElecReceipt;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // 1. Compact Monthly Expense Categories Grid (Top)
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final waterLabel = month.coreLabel('water', s.waterLabel);
-            final elecLabel = month.coreLabel('elec', s.elecLabel);
-            final elevLabel = month.coreLabel('elev', s.elevLabel);
-            final cleanLabel = month.coreLabel('clean', s.cleanLabel);
-
-            final cards = <Widget>[
-              if (!month.isCoreHidden('water'))
-                ExpenseStatCard(
-                  label: waterLabel,
-                  value: s.currency(month.water.toInt()),
-                  color: AppColors.water,
-                  icon: Icons.water_drop_outlined,
-                  highlighted: state.highlightedKey == 'water',
-                  isEditable: state.isAdminOpen,
-                  controller: waterCtrl,
-                  onChanged: onFieldChanged,
-                  onRename: () => _showRenameExpenseDialog(
-                    context,
-                    currentName: waterLabel,
-                    onSave: (name) => cubit.renameCoreExpense('water', name),
-                  ),
-                  onDelete: () {
-                    waterCtrl.text = '0';
-                    cubit.removeCoreExpense('water');
-                  },
-                ),
-              if (!month.isCoreHidden('elec'))
-                ExpenseStatCard(
-                  label: elecLabel,
-                  value: s.currency(month.elec.toInt()),
-                  color: AppColors.electricity,
-                  icon: Icons.bolt_outlined,
-                  highlighted: state.highlightedKey == 'elec',
-                  isEditable: state.isAdminOpen,
-                  controller: elecCtrl,
-                  onChanged: onFieldChanged,
-                  onRename: () => _showRenameExpenseDialog(
-                    context,
-                    currentName: elecLabel,
-                    onSave: (name) => cubit.renameCoreExpense('elec', name),
-                  ),
-                  onDelete: () {
-                    elecCtrl.text = '0';
-                    cubit.removeCoreExpense('elec');
-                  },
-                ),
-              if (!month.isCoreHidden('elev'))
-                ExpenseStatCard(
-                  label: elevLabel,
-                  value: s.currency(month.elev.toInt()),
-                  color: AppColors.elevator,
-                  icon: Icons.elevator_outlined,
-                  highlighted: state.highlightedKey == 'elev',
-                  isEditable: state.isAdminOpen,
-                  controller: elevCtrl,
-                  onChanged: onFieldChanged,
-                  onRename: () => _showRenameExpenseDialog(
-                    context,
-                    currentName: elevLabel,
-                    onSave: (name) => cubit.renameCoreExpense('elev', name),
-                  ),
-                  onDelete: () {
-                    elevCtrl.text = '0';
-                    cubit.removeCoreExpense('elev');
-                  },
-                ),
-              if (!month.isCoreHidden('clean'))
-                ExpenseStatCard(
-                  label: cleanLabel,
-                  value: s.currency(month.clean.toInt()),
-                  color: AppColors.cleaning,
-                  icon: Icons.cleaning_services_outlined,
-                  highlighted: state.highlightedKey == 'clean',
-                  isEditable: state.isAdminOpen,
-                  controller: cleanCtrl,
-                  onChanged: onFieldChanged,
-                  onRename: () => _showRenameExpenseDialog(
-                    context,
-                    currentName: cleanLabel,
-                    onSave: (name) => cubit.renameCoreExpense('clean', name),
-                  ),
-                  onDelete: () {
-                    cleanCtrl.text = '0';
-                    cubit.removeCoreExpense('clean');
-                  },
-                ),
-              for (int i = 0; i < month.customExpenses.length; i++)
-                ExpenseStatCard(
-                  key: ValueKey('custom_${month.id}_${month.customExpenses[i].id}'),
-                  label: month.customExpenses[i].name,
-                  value: s.currency(month.customExpenses[i].amount.toInt()),
-                  color: _customAccentColors[i % _customAccentColors.length],
-                  icon: Icons.receipt_long_outlined,
-                  highlighted: false,
-                  isEditable: state.isAdminOpen,
-                  initialEditText: month.customExpenses[i].amount.toInt().toString(),
-                  onTextChanged: (val) => cubit.updateCustomExpenseAmount(
-                    month.customExpenses[i].id,
-                    double.tryParse(val.trim()) ?? 0,
-                  ),
-                  onRename: () => _showRenameExpenseDialog(
-                    context,
-                    currentName: month.customExpenses[i].name,
-                    onSave: (name) => cubit.renameCustomExpense(
-                      month.customExpenses[i].id,
-                      name,
-                    ),
-                  ),
-                  onDelete: () => cubit.removeCustomExpense(month.customExpenses[i].id),
-                ),
-            ];
-
-            final perRow = constraints.maxWidth < 500 ? 2 : 4;
-            final rows = <Widget>[];
-            for (int start = 0; start < cards.length; start += perRow) {
-              final end = (start + perRow) > cards.length ? cards.length : (start + perRow);
-              final slice = cards.sublist(start, end);
-              if (rows.isNotEmpty) {
-                rows.add(const SizedBox(height: AppSpacing.xs));
-              }
-              rows.add(
-                Row(
-                  children: [
-                    for (int j = 0; j < slice.length; j++) ...[
-                      if (j > 0) const SizedBox(width: AppSpacing.xs),
-                      Expanded(child: slice[j]),
-                    ],
-                  ],
-                ),
-              );
-            }
-
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ...rows,
-                if (state.isAdminOpen) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  InkWell(
-                    onTap: () => _showAddCustomExpenseDialog(context),
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md,
-                        vertical: 9,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: isDark ? 0.10 : 0.06),
-                        borderRadius: BorderRadius.circular(AppRadius.md),
-                        border: Border.all(
-                          color: AppColors.primary.withValues(alpha: 0.35),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.add_circle_outline_rounded,
-                            size: 16,
-                            color: AppColors.primaryText(isDark),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            s.addCustomExpenseBtn,
-                            style: AppTypography.label.copyWith(
-                              color: AppColors.primaryText(isDark),
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            );
-          },
-        ),
-
-        const SizedBox(height: AppSpacing.sm),
-        _UtilityReceiptsBar(
-          cubit: cubit,
-          state: state,
-          month: month,
-        ),
-
-        const SizedBox(height: AppSpacing.md),
-
-        // 2. Luxury Hero Financial Summary Card (Below Services, without Emergency Strip)
+        // Unified Frosted Bento Card (Bill Summary + Due Date + Utility Breakdown)
         AnimatedContainer(
           duration: const Duration(milliseconds: 240),
           curve: Curves.easeOutCubic,
-          padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: AlignmentDirectional.topStart,
-              end: AlignmentDirectional.bottomEnd,
-              colors: isDark
-                  ? const [Color(0xFF12284B), Color(0xFF0C1C38)]
-                  : const [Color(0xFFFFFFFF), Color(0xFFEAF4FF)],
-            ),
+            color: AppColors.card(isDark),
             borderRadius: BorderRadius.circular(AppRadius.xl),
             border: Border.all(
               color: isAptsHighlighted
                   ? AppColors.primary
                   : (isDark
-                      ? AppColors.silverFrost.withValues(alpha: 0.28)
-                      : AppColors.primary.withValues(alpha: 0.20)),
+                      ? AppColors.silverFrost.withValues(alpha: 0.24)
+                      : AppColors.lightBorder),
               width: isAptsHighlighted ? 1.6 : 1.0,
             ),
             boxShadow: isAptsHighlighted
                 ? AppShadows.accentGlow(AppColors.primary, active: true, isDark: isDark)
                 : AppShadows.heroCard(isDark),
           ),
+          clipBehavior: Clip.antiAlias,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(
-                      color: AppColors.primaryLight,
-                      shape: BoxShape.circle,
-                    ),
+              // 1. Bento Top Section: Title + Due Date Pill + Share Amount + Total Box
+              Container(
+                padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: AlignmentDirectional.topStart,
+                    end: AlignmentDirectional.bottomEnd,
+                    colors: isDark
+                        ? [
+                            AppColors.primary.withValues(alpha: 0.16),
+                            AppColors.darkCard,
+                          ]
+                        : [
+                            AppColors.primary.withValues(alpha: 0.09),
+                            const Color(0xFFFAFDFF),
+                          ],
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      s.billTitle(month.monthNum),
-                      style: AppTypography.headline.copyWith(
-                        color: AppColors.textPrimary(isDark),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.end,
-                spacing: AppSpacing.md,
-                runSpacing: AppSpacing.sm,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        s.sharePerAptLabel,
-                        style: AppTypography.label.copyWith(
-                          color: AppColors.textSecondary(isDark),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: const BoxDecoration(
+                                color: AppColors.primaryLight,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.xs + 2),
+                            Text(
+                              s.billTitle(month.monthNum),
+                              style: AppTypography.headline.copyWith(
+                                fontSize: 15.5,
+                                color: AppColors.textPrimary(isDark),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                      const SizedBox(height: AppSpacing.xxs),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text(
-                          s.currency(month.sharePerApt),
-                          maxLines: 1,
-                          softWrap: false,
-                          style: AppTypography.heroAmount.copyWith(
-                            color: isDark ? Colors.white : AppColors.primaryDark,
+                        if (month.hasDueDate && month.unpaidCount > 0)
+                          Builder(
+                            builder: (_) {
+                              final pastDue = month.isPastDue;
+                              final c = pastDue ? AppColors.danger : AppColors.primary;
+                              final fg = pastDue
+                                  ? AppColors.dangerText(isDark)
+                                  : AppColors.primaryText(isDark);
+                              return Container(
+                                padding: const EdgeInsetsDirectional.symmetric(
+                                  horizontal: 9,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: c.withValues(alpha: isDark ? 0.18 : 0.11),
+                                  borderRadius: BorderRadius.circular(AppRadius.sm + 2),
+                                  border: Border.all(
+                                    color: c.withValues(alpha: pastDue ? 0.48 : 0.30),
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      pastDue
+                                          ? Icons.warning_amber_rounded
+                                          : Icons.event_available_rounded,
+                                      size: 13.5,
+                                      color: fg,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Flexible(
+                                      child: Text(
+                                        pastDue
+                                            ? '${s.dueDatePassedBanner(month.monthNum, month.dueDay)} (${s.overdueCountPill(month.unpaidCount)})'
+                                            : s.dueDateBanner(month.monthNum, month.dueDay),
+                                        style: AppTypography.caption.copyWith(
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w800,
+                                          color: fg,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
                           ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.end,
+                      spacing: AppSpacing.md,
+                      runSpacing: AppSpacing.sm,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              s.sharePerAptLabel,
+                              style: AppTypography.label.copyWith(
+                                color: AppColors.textSecondary(isDark),
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Text(
+                                s.currency(month.sharePerApt),
+                                maxLines: 1,
+                                softWrap: false,
+                                style: AppTypography.heroAmount.copyWith(
+                                  fontSize: 32,
+                                  color: AppColors.primaryText(isDark),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        Container(
+                          padding: const EdgeInsetsDirectional.symmetric(
+                            horizontal: AppSpacing.md,
+                            vertical: AppSpacing.sm,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.card(isDark),
+                            borderRadius: BorderRadius.circular(AppRadius.md),
+                            border: Border.all(color: AppColors.border(isDark)),
+                          ),
+                          child: Text(
+                            s.totalExpensesLine(
+                              month.totalExpenses.toInt(),
+                              month.aptsCount,
+                            ),
+                            style: AppTypography.caption.copyWith(
+                              fontSize: 12,
+                              color: AppColors.textPrimary(isDark),
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              Divider(height: 1, thickness: 1, color: AppColors.border(isDark)),
+
+              // 2. Bento Middle Section: Integrated Utility Cells (or Admin Editable Grid)
+              if (state.isAdminOpen)
+                Padding(
+                  padding: const EdgeInsetsDirectional.all(AppSpacing.md),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final cards = <Widget>[
+                        if (!month.isCoreHidden('water'))
+                          ExpenseStatCard(
+                            label: waterLabel,
+                            value: s.currency(month.water.toInt()),
+                            color: AppColors.water,
+                            icon: Icons.water_drop_outlined,
+                            highlighted: state.highlightedKey == 'water',
+                            isEditable: true,
+                            controller: waterCtrl,
+                            onChanged: onFieldChanged,
+                            onRename: () => _showRenameExpenseDialog(
+                              context,
+                              currentName: waterLabel,
+                              onSave: (name) => cubit.renameCoreExpense('water', name),
+                            ),
+                            onDelete: () {
+                              waterCtrl.text = '0';
+                              cubit.removeCoreExpense('water');
+                            },
+                          ),
+                        if (!month.isCoreHidden('elec'))
+                          ExpenseStatCard(
+                            label: elecLabel,
+                            value: s.currency(month.elec.toInt()),
+                            color: AppColors.electricity,
+                            icon: Icons.bolt_outlined,
+                            highlighted: state.highlightedKey == 'elec',
+                            isEditable: true,
+                            controller: elecCtrl,
+                            onChanged: onFieldChanged,
+                            onRename: () => _showRenameExpenseDialog(
+                              context,
+                              currentName: elecLabel,
+                              onSave: (name) => cubit.renameCoreExpense('elec', name),
+                            ),
+                            onDelete: () {
+                              elecCtrl.text = '0';
+                              cubit.removeCoreExpense('elec');
+                            },
+                          ),
+                        if (!month.isCoreHidden('elev'))
+                          ExpenseStatCard(
+                            label: elevLabel,
+                            value: s.currency(month.elev.toInt()),
+                            color: AppColors.elevator,
+                            icon: Icons.elevator_outlined,
+                            highlighted: state.highlightedKey == 'elev',
+                            isEditable: true,
+                            controller: elevCtrl,
+                            onChanged: onFieldChanged,
+                            onRename: () => _showRenameExpenseDialog(
+                              context,
+                              currentName: elevLabel,
+                              onSave: (name) => cubit.renameCoreExpense('elev', name),
+                            ),
+                            onDelete: () {
+                              elevCtrl.text = '0';
+                              cubit.removeCoreExpense('elev');
+                            },
+                          ),
+                        if (!month.isCoreHidden('clean'))
+                          ExpenseStatCard(
+                            label: cleanLabel,
+                            value: s.currency(month.clean.toInt()),
+                            color: AppColors.cleaning,
+                            icon: Icons.cleaning_services_outlined,
+                            highlighted: state.highlightedKey == 'clean',
+                            isEditable: true,
+                            controller: cleanCtrl,
+                            onChanged: onFieldChanged,
+                            onRename: () => _showRenameExpenseDialog(
+                              context,
+                              currentName: cleanLabel,
+                              onSave: (name) => cubit.renameCoreExpense('clean', name),
+                            ),
+                            onDelete: () {
+                              cleanCtrl.text = '0';
+                              cubit.removeCoreExpense('clean');
+                            },
+                          ),
+                        for (int i = 0; i < month.customExpenses.length; i++)
+                          ExpenseStatCard(
+                            key: ValueKey('custom_${month.id}_${month.customExpenses[i].id}'),
+                            label: month.customExpenses[i].name,
+                            value: s.currency(month.customExpenses[i].amount.toInt()),
+                            color: _customAccentColors[i % _customAccentColors.length],
+                            icon: Icons.receipt_long_outlined,
+                            highlighted: false,
+                            isEditable: true,
+                            initialEditText: month.customExpenses[i].amount.toInt().toString(),
+                            onTextChanged: (val) => cubit.updateCustomExpenseAmount(
+                              month.customExpenses[i].id,
+                              double.tryParse(val.trim()) ?? 0,
+                            ),
+                            onRename: () => _showRenameExpenseDialog(
+                              context,
+                              currentName: month.customExpenses[i].name,
+                              onSave: (name) => cubit.renameCustomExpense(
+                                month.customExpenses[i].id,
+                                name,
+                              ),
+                            ),
+                            onDelete: () => cubit.removeCustomExpense(month.customExpenses[i].id),
+                          ),
+                      ];
+
+                      final perRow = constraints.maxWidth < 500 ? 2 : 4;
+                      final rows = <Widget>[];
+                      for (int start = 0; start < cards.length; start += perRow) {
+                        final end = (start + perRow) > cards.length ? cards.length : (start + perRow);
+                        final slice = cards.sublist(start, end);
+                        if (rows.isNotEmpty) {
+                          rows.add(const SizedBox(height: AppSpacing.xs));
+                        }
+                        rows.add(
+                          Row(
+                            children: [
+                              for (int j = 0; j < slice.length; j++) ...[
+                                if (j > 0) const SizedBox(width: AppSpacing.xs),
+                                Expanded(child: slice[j]),
+                              ],
+                            ],
+                          ),
+                        );
+                      }
+
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ...rows,
+                          const SizedBox(height: AppSpacing.xs),
+                          InkWell(
+                            onTap: () => _showAddCustomExpenseDialog(context),
+                            borderRadius: BorderRadius.circular(AppRadius.md),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.md,
+                                vertical: 9,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.primary.withValues(alpha: isDark ? 0.10 : 0.06),
+                                borderRadius: BorderRadius.circular(AppRadius.md),
+                                border: Border.all(
+                                  color: AppColors.primary.withValues(alpha: 0.35),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.add_circle_outline_rounded,
+                                    size: 16,
+                                    color: AppColors.primaryText(isDark),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    s.addCustomExpenseBtn,
+                                    style: AppTypography.label.copyWith(
+                                      color: AppColors.primaryText(isDark),
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                )
+              else
+                Column(
+                  children: [
+                    for (int rowStart = 0; rowStart < bentoItems.length; rowStart += 2) ...[
+                      if (rowStart > 0)
+                        Divider(height: 1, thickness: 1, color: AppColors.border(isDark)),
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              child: _BentoUtilityCell(
+                                label: bentoItems[rowStart].label,
+                                value: bentoItems[rowStart].value,
+                                color: bentoItems[rowStart].color,
+                                icon: bentoItems[rowStart].icon,
+                                highlighted: bentoItems[rowStart].highlighted,
+                                isDark: isDark,
+                              ),
+                            ),
+                            if (rowStart + 1 < bentoItems.length) ...[
+                              VerticalDivider(
+                                width: 1,
+                                thickness: 1,
+                                color: AppColors.border(isDark),
+                              ),
+                              Expanded(
+                                child: _BentoUtilityCell(
+                                  label: bentoItems[rowStart + 1].label,
+                                  value: bentoItems[rowStart + 1].value,
+                                  color: bentoItems[rowStart + 1].color,
+                                  icon: bentoItems[rowStart + 1].icon,
+                                  highlighted: bentoItems[rowStart + 1].highlighted,
+                                  isDark: isDark,
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                     ],
+                  ],
+                ),
+
+              // 3. Bento Footer: Utility Receipts Bar (if any)
+              if (hasReceiptsBar) ...[
+                Divider(height: 1, thickness: 1, color: AppColors.border(isDark)),
+                Container(
+                  color: AppColors.surface(isDark).withValues(alpha: isDark ? 0.55 : 0.65),
+                  padding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.sm,
                   ),
-                  Container(
-                    padding: const EdgeInsetsDirectional.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.sm,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.04)
-                          : AppColors.primary.withValues(alpha: 0.06),
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                      border: Border.all(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.06)
-                            : AppColors.primary.withValues(alpha: 0.12),
-                      ),
-                    ),
-                    child: Text(
-                      s.totalExpensesLine(month.totalExpenses.toInt(), month.aptsCount),
-                      style: AppTypography.label.copyWith(
-                        color: AppColors.textPrimary(isDark),
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                  child: _UtilityReceiptsBar(
+                    cubit: cubit,
+                    state: state,
+                    month: month,
                   ),
-                ],
-              ),
+                ),
+              ],
             ],
           ),
         ),
 
-        // 3. Admin Edit Panel (Animated)
+        // 4. Admin Edit Panel (Animated)
         AnimatedSize(
           duration: const Duration(milliseconds: 240),
           curve: Curves.easeOutCubic,
@@ -559,6 +745,78 @@ class BillSummaryCard extends StatelessWidget {
               : const SizedBox.shrink(),
         ),
       ],
+    );
+  }
+}
+
+class _BentoUtilityCell extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color color;
+  final IconData icon;
+  final bool highlighted;
+  final bool isDark;
+
+  const _BentoUtilityCell({
+    required this.label,
+    required this.value,
+    required this.color,
+    required this.icon,
+    required this.highlighted,
+    required this.isDark,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: 12,
+      ),
+      color: highlighted ? color.withValues(alpha: isDark ? 0.14 : 0.08) : null,
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: isDark ? 0.18 : 0.12),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, size: 17, color: color),
+          ),
+          const SizedBox(width: AppSpacing.sm + 2),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.caption.copyWith(
+                    fontSize: 11.5,
+                    color: AppColors.textSecondary(isDark),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.statAmount.copyWith(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w900,
+                    color: AppColors.textPrimary(isDark),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
