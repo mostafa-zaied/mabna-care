@@ -36,18 +36,18 @@ abstract final class AppColors {
   static const Color coral = santaRed;
   static const Color sage = primaryLight;
 
-  // Semantic Financial & Status Colors (High-Contrast for Clear Accessibility)
-  static const Color success = Color(0xFF16A34A); // Clear Paid Green
-  static const Color successLight = Color(0xFF4ADE80); // Bright Green for Dark Mode
-  static const Color successDarkText = Color(0xFF15803D); // Deep Green for Light Mode
+  // Semantic Financial & Status Colors (Refined Muted Emerald & Warm Amber)
+  static const Color success = Color(0xFF2E8B63); // Soft Muted Emerald
+  static const Color successLight = Color(0xFF62C49A); // Calm Mint-Emerald for Dark Mode
+  static const Color successDarkText = Color(0xFF1F6E4C); // Calm Deep Emerald for Light Mode
 
   static const Color emerald = success;
   static const Color emeraldLight = successLight;
   static const Color emeraldDarkText = successDarkText;
 
-  static const Color amber = Color(0xFFD97706); // Clear Pending Amber
-  static const Color amberLight = Color(0xFFFBBF24); // Bright Amber for Dark Mode
-  static const Color amberDarkText = Color(0xFFB45309); // Deep Amber for Light Mode
+  static const Color amber = Color(0xFFC48832); // Soft Warm Amber
+  static const Color amberLight = Color(0xFFE3B568); // Calm Sand-Gold for Dark Mode
+  static const Color amberDarkText = Color(0xFF9A6518); // Calm Warm Amber for Light Mode
 
   static const Color danger = santaRed;
   static const Color dangerDarkText = santaRedDark;

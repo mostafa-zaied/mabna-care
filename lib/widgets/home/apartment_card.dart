@@ -54,21 +54,21 @@ class _ApartmentCardState extends State<ApartmentCard> {
 
     final borderColor = widget.isPaid
         ? (isDark
-            ? AppColors.successLight.withValues(alpha: _hovering ? 0.90 : 0.58)
-            : AppColors.emerald.withValues(alpha: _hovering ? 0.90 : 0.65))
+            ? AppColors.successLight.withValues(alpha: _hovering ? 0.65 : 0.36)
+            : AppColors.emerald.withValues(alpha: _hovering ? 0.65 : 0.40))
         : (overdue
             ? (isDark
-                ? AppColors.santaRedLight.withValues(alpha: _hovering ? 0.95 : 0.70)
-                : AppColors.danger.withValues(alpha: _hovering ? 0.95 : 0.72))
+                ? AppColors.santaRedLight.withValues(alpha: _hovering ? 0.72 : 0.46)
+                : AppColors.danger.withValues(alpha: _hovering ? 0.72 : 0.48))
             : (isDark
-                ? AppColors.amberLight.withValues(alpha: _hovering ? 0.90 : 0.58)
-                : AppColors.amber.withValues(alpha: _hovering ? 0.90 : 0.60)));
+                ? AppColors.amberLight.withValues(alpha: _hovering ? 0.65 : 0.36)
+                : AppColors.amber.withValues(alpha: _hovering ? 0.65 : 0.40)));
 
     final bgColor = widget.isPaid
-        ? (isDark ? const Color(0xFF103023) : const Color(0xFFE7F8EE))
+        ? (isDark ? const Color(0xFF112A2A) : const Color(0xFFEEF8F3))
         : (overdue
-            ? (isDark ? const Color(0xFF36161E) : const Color(0xFFFDECEC))
-            : (isDark ? const Color(0xFF2D2312) : const Color(0xFFFFF6E5)));
+            ? (isDark ? const Color(0xFF2B1A24) : const Color(0xFFFCF0F1))
+            : (isDark ? const Color(0xFF212420) : const Color(0xFFFAF5EA)));
 
     return MouseRegion(
       onEnter: (_) => setState(() => _hovering = true),
@@ -91,7 +91,7 @@ class _ApartmentCardState extends State<ApartmentCard> {
               borderRadius: BorderRadius.circular(AppRadius.lg),
               border: Border.all(
                 color: borderColor,
-                width: _hovering ? 1.9 : 1.5,
+                width: _hovering ? 1.5 : 1.2,
               ),
               boxShadow: _hovering
                   ? AppShadows.accentGlow(accentColor, active: true, isDark: isDark)
@@ -132,32 +132,38 @@ class _ApartmentCardState extends State<ApartmentCard> {
                     ],
                     if (widget.isPaid)
                       Container(
-                        width: 24,
-                        height: 24,
+                        width: 23,
+                        height: 23,
                         decoration: BoxDecoration(
-                          color: isDark ? AppColors.success : AppColors.emerald,
+                          color: AppColors.emerald.withValues(alpha: isDark ? 0.28 : 0.16),
                           shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColors.emerald.withValues(alpha: isDark ? 0.50 : 0.35),
+                          ),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.check_rounded,
-                          size: 15,
-                          color: Colors.white,
+                          size: 14,
+                          color: AppColors.emeraldText(isDark),
                         ),
                       )
                     else if (overdue)
                       Tooltip(
                         message: widget.overdueLabel ?? widget.pendingLabel,
                         child: Container(
-                          width: 24,
-                          height: 24,
-                          decoration: const BoxDecoration(
-                            color: AppColors.danger,
+                          width: 23,
+                          height: 23,
+                          decoration: BoxDecoration(
+                            color: AppColors.danger.withValues(alpha: isDark ? 0.28 : 0.16),
                             shape: BoxShape.circle,
+                            border: Border.all(
+                              color: AppColors.danger.withValues(alpha: isDark ? 0.52 : 0.38),
+                            ),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.priority_high_rounded,
-                            size: 15,
-                            color: Colors.white,
+                            size: 14,
+                            color: AppColors.dangerText(isDark),
                           ),
                         ),
                       )
@@ -165,16 +171,19 @@ class _ApartmentCardState extends State<ApartmentCard> {
                       Tooltip(
                         message: widget.pendingLabel,
                         child: Container(
-                          width: 24,
-                          height: 24,
-                          decoration: const BoxDecoration(
-                            color: AppColors.amber,
+                          width: 23,
+                          height: 23,
+                          decoration: BoxDecoration(
+                            color: AppColors.amber.withValues(alpha: isDark ? 0.26 : 0.16),
                             shape: BoxShape.circle,
+                            border: Border.all(
+                              color: AppColors.amber.withValues(alpha: isDark ? 0.48 : 0.35),
+                            ),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.schedule_rounded,
-                            size: 14,
-                            color: Colors.white,
+                            size: 13.5,
+                            color: AppColors.warningText(isDark),
                           ),
                         ),
                       ),
