@@ -3190,7 +3190,7 @@ abstract class AppLocalizations {
   /// No description provided for @closedAptsInfoBanner.
   ///
   /// In en, this message translates to:
-  /// **'Closed/unoccupied apartments (no monthly bills) — only special building fees appear here, and collected amounts go straight to the Emergency Fund.'**
+  /// **'Closed/unoccupied apartments (no monthly bills) — only special building fees appear here.'**
   String get closedAptsInfoBanner;
 
   /// No description provided for @closedAptDueLabel.
@@ -3310,7 +3310,7 @@ abstract class AppLocalizations {
   /// No description provided for @specialFeeCollectedToast.
   ///
   /// In en, this message translates to:
-  /// **'✅ Collected and added to Emergency Fund automatically'**
+  /// **'✅ Special fee collected successfully'**
   String get specialFeeCollectedToast;
 
   /// No description provided for @specialFeeDeletedToast.

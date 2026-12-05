@@ -1736,7 +1736,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get closedAptsInfoBanner =>
-      'شقق مغلقة (بدون مصاريف شهرية) — يظهر عليها فقط الرسوم الخاصة وأعمال العمارة، وعند السداد يُضاف المبلغ لصندوق الطوارئ تلقائياً.';
+      'شقق مغلقة (بدون مصاريف شهرية) — يظهر عليها فقط الرسوم الخاصة وأعمال العمارة.';
 
   @override
   String closedAptDueLabel(String amount) {
@@ -1804,8 +1804,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get specialFeeAddedToast => '✅ تم فرض الرسم الخاص بنجاح';
 
   @override
-  String get specialFeeCollectedToast =>
-      '✅ تم التحصيل وإضافة المبلغ لصندوق الطوارئ تلقائياً';
+  String get specialFeeCollectedToast => '✅ تم تسجيل التحصيل بنجاح';
 
   @override
   String get specialFeeDeletedToast => 'تم حذف الرسم الخاص';

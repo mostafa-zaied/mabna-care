@@ -616,28 +616,8 @@ class _FloatingBottomNav extends StatelessWidget {
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => onSelect(index),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 240),
-                    curve: Curves.easeOutCubic,
+                  child: SizedBox(
                     height: double.infinity,
-                    decoration: BoxDecoration(
-                      gradient: selected
-                          ? LinearGradient(
-                              colors: [
-                                AppColors.primary.withValues(alpha: isDark ? 0.24 : 0.14),
-                                AppColors.primaryLight.withValues(alpha: isDark ? 0.16 : 0.08),
-                              ],
-                              begin: AlignmentDirectional.topStart,
-                              end: AlignmentDirectional.bottomEnd,
-                            )
-                          : null,
-                      borderRadius: BorderRadius.circular(AppRadius.xl),
-                      border: selected
-                          ? Border.all(
-                              color: AppColors.primary.withValues(alpha: 0.32),
-                            )
-                          : null,
-                    ),
                     child: Center(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,

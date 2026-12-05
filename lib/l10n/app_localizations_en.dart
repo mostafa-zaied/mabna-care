@@ -1752,7 +1752,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get closedAptsInfoBanner =>
-      'Closed/unoccupied apartments (no monthly bills) — only special building fees appear here, and collected amounts go straight to the Emergency Fund.';
+      'Closed/unoccupied apartments (no monthly bills) — only special building fees appear here.';
 
   @override
   String closedAptDueLabel(String amount) {
@@ -1820,8 +1820,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get specialFeeAddedToast => '✅ Special fee applied successfully';
 
   @override
-  String get specialFeeCollectedToast =>
-      '✅ Collected and added to Emergency Fund automatically';
+  String get specialFeeCollectedToast => '✅ Special fee collected successfully';
 
   @override
   String get specialFeeDeletedToast => 'Special fee deleted';

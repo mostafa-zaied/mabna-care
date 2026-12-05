@@ -2190,7 +2190,6 @@ class BuildingService {
         createdAt: f.createdAt,
         paidAt: DateTime.now(),
       );
-      _demoBaseEmergency += f.amount;
       return null;
     }
 
