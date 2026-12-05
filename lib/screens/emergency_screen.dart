@@ -346,88 +346,108 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
           ],
           if (state.isAdminAuthenticated) ...[
             const SizedBox(height: AppSpacing.sm),
+            if (!arrear.isCollected) ...[
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: state.busy
+                      ? null
+                      : () => cubit.collectEmergencyArrear(arrear.id),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.emerald,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: 11,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
+                  ),
+                  icon: const Icon(Icons.check_circle_outline_rounded, size: 17),
+                  label: Text(
+                    s.emergencyArrearsCollectBtn,
+                    style: AppTypography.label.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+            ],
             Row(
               children: [
                 if (!arrear.isCollected) ...[
                   Expanded(
-                    child: ElevatedButton.icon(
+                    child: OutlinedButton.icon(
                       onPressed: state.busy
                           ? null
-                          : () => cubit.collectEmergencyArrear(arrear.id),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.emerald,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 9),
+                          : () => _showAddArrearDialog(
+                                context,
+                                cubit,
+                                state,
+                                existing: arrear,
+                              ),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.primaryText(isDark),
+                        side: BorderSide(
+                          color: AppColors.primary.withValues(alpha: 0.4),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 9,
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
                       ),
-                      icon: const Icon(Icons.check_circle_outline_rounded, size: 16),
+                      icon: const Icon(Icons.edit_outlined, size: 16),
                       label: Text(
-                        s.emergencyArrearsCollectBtn,
+                        s.emergencyArrearsEditTitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.caption.copyWith(
-                          color: Colors.white,
+                          color: AppColors.primaryText(isDark),
                           fontWeight: FontWeight.w800,
                         ),
                       ),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.xs),
-                  IconButton(
-                    tooltip: s.emergencyArrearsEditTitle,
+                ],
+                Expanded(
+                  child: OutlinedButton.icon(
                     onPressed: state.busy
                         ? null
-                        : () => _showAddArrearDialog(
-                              context,
-                              cubit,
-                              state,
-                              existing: arrear,
+                        : () => showConfirmDeleteDialog(
+                              context: context,
+                              s: s,
+                              isDark: isDark,
+                              message: s.confirmDeleteArrearBody(arrear.title),
+                              onConfirm: () =>
+                                  cubit.deleteEmergencyArrear(arrear.id),
                             ),
-                    style: IconButton.styleFrom(
-                      foregroundColor: AppColors.primaryText(isDark),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.dangerText(isDark),
                       side: BorderSide(
-                        color: AppColors.primary.withValues(alpha: 0.4),
+                        color: AppColors.danger.withValues(alpha: 0.4),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 9,
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
                     ),
-                    icon: const Icon(Icons.edit_outlined, size: 17),
-                  ),
-                  const SizedBox(width: 4),
-                ],
-                OutlinedButton.icon(
-                  onPressed: state.busy
-                      ? null
-                      : () => showConfirmDeleteDialog(
-                            context: context,
-                            s: s,
-                            isDark: isDark,
-                            message: s.confirmDeleteArrearBody(arrear.title),
-                            onConfirm: () =>
-                                cubit.deleteEmergencyArrear(arrear.id),
-                          ),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.dangerText(isDark),
-                    side: BorderSide(
-                      color: AppColors.danger.withValues(alpha: 0.4),
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 9,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                    ),
-                  ),
-                  icon: const Icon(Icons.delete_outline_rounded, size: 16),
-                  label: Text(
-                    s.confirmDeleteBtn,
-                    style: AppTypography.caption.copyWith(
-                      color: AppColors.dangerText(isDark),
-                      fontWeight: FontWeight.w800,
+                    icon: const Icon(Icons.delete_outline_rounded, size: 16),
+                    label: Text(
+                      s.confirmDeleteBtn,
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.dangerText(isDark),
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ),
