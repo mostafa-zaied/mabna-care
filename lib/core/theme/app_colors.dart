@@ -36,17 +36,18 @@ abstract final class AppColors {
   static const Color coral = santaRed;
   static const Color sage = primaryLight;
 
-  // Semantic Financial & Status Colors (Cool Glacier Spectrum — No Green)
-  static const Color success = Color(0xFF0E8FA8); // Glacier Cyan-Blue
-  static const Color successLight = Color(0xFF38BDD6);
-  static const Color successDarkText = Color(0xFF0B6F84);
+  // Semantic Financial & Status Colors (High-Contrast for Clear Accessibility)
+  static const Color success = Color(0xFF16A34A); // Clear Paid Green
+  static const Color successLight = Color(0xFF4ADE80); // Bright Green for Dark Mode
+  static const Color successDarkText = Color(0xFF15803D); // Deep Green for Light Mode
 
   static const Color emerald = success;
   static const Color emeraldLight = successLight;
   static const Color emeraldDarkText = successDarkText;
 
-  static const Color amber = Color(0xFF3B82C4); // Frost Steel Blue
-  static const Color amberDarkText = Color(0xFF1F5A93);
+  static const Color amber = Color(0xFFD97706); // Clear Pending Amber
+  static const Color amberLight = Color(0xFFFBBF24); // Bright Amber for Dark Mode
+  static const Color amberDarkText = Color(0xFFB45309); // Deep Amber for Light Mode
 
   static const Color danger = santaRed;
   static const Color dangerDarkText = santaRedDark;
@@ -102,7 +103,7 @@ abstract final class AppColors {
   static Color dangerText(bool isDark) =>
       isDark ? santaRedLight : dangerDarkText;
   static Color warningText(bool isDark) =>
-      isDark ? const Color(0xFF7EC0FA) : amberDarkText;
+      isDark ? amberLight : amberDarkText;
   static Color goldText(bool isDark) =>
       isDark ? silverFrostLight : deepNavy;
 

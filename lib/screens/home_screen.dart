@@ -408,10 +408,8 @@ class _BuildingHomePageState extends State<BuildingHomePage> {
                           state: state,
                           onCopyWhatsApp: () => _copyWhatsApp(cubit),
                         ),
-                        if (state.isAdminAuthenticated) ...[
-                          const SizedBox(height: AppSpacing.md),
-                          CopyrightFooter(isDark: isDark),
-                        ],
+                        const SizedBox(height: AppSpacing.md),
+                        CopyrightFooter(isDark: isDark),
                       ],
                     ),
                     ),

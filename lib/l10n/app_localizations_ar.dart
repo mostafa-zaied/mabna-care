@@ -1502,15 +1502,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get getMabnaForBuildingBtn => 'رشّح MABNA CARE لجارك أو قريبك';
 
   @override
-  String get getMabnaFreeMonthBadge => 'شهر مجاني';
-
-  @override
   String get footerGetAppCta =>
-      'عاجبك النظام؟ رشّح MABNA CARE لعمارة قريبك أو صاحبك — أول شهر مجاناً';
+      'عاجبك النظام؟ رشّح MABNA CARE لعمارة قريبك أو صاحبك';
 
   @override
   String get referralShareMessage =>
-      'شوف النظام اللي شغالين بيه في عمارتنا لتنظيم المصاريف والإيصالات والتصويتات — بصراحة ريّحنا من خناقات جروب الواتساب!\nده لينك عمارتنا خد نظرة فيه:\nhttps://mabna-care.web.app/\n\nوجرّبوه لعمارتكم مجاناً أول شهر من هنا:\nhttps://mabna-care.web.app/landing.html';
+      'شوف النظام اللي شغالين بيه في عمارتنا لتنظيم المصاريف والإيصالات والتصويتات — بصراحة ريّحنا من خناقات جروب الواتساب!\nده لينك عمارتنا خد نظرة فيه:\nhttps://mabna-care.web.app/\n\nوجرّبوه لعمارتكم من هنا:\nhttps://mabna-care.web.app/landing.html';
 
   @override
   String get contactPickFromDeviceTooltip => 'اختيار من جهات الاتصال';
