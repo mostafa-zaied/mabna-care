@@ -3732,6 +3732,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'or'**
   String get orDividerLabel;
+
+  /// No description provided for @smartReminderBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind ({count})'**
+  String smartReminderBtn(int count);
+
+  /// No description provided for @smartReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind Unpaid Apartments'**
+  String get smartReminderTitle;
+
+  /// No description provided for @smartReminderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unpaid apts for Month {month} • Total {total} EGP'**
+  String smartReminderSubtitle(int count, int month, int total);
+
+  /// No description provided for @smartReminderSendGroupWa.
+  ///
+  /// In en, this message translates to:
+  /// **'Group WhatsApp'**
+  String get smartReminderSendGroupWa;
+
+  /// No description provided for @smartReminderCopyGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Group Msg'**
+  String get smartReminderCopyGroup;
+
+  /// No description provided for @smartReminderSendPush.
+  ///
+  /// In en, this message translates to:
+  /// **'Push Unpaid Apts'**
+  String get smartReminderSendPush;
+
+  /// No description provided for @smartReminderWaDirectBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get smartReminderWaDirectBtn;
+
+  /// No description provided for @smartReminderCopiedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'✅ Reminder message copied'**
+  String get smartReminderCopiedToast;
+
+  /// No description provided for @smartReminderPushTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Month {month} Bill Reminder'**
+  String smartReminderPushTitle(int month);
+
+  /// No description provided for @smartReminderPushBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle reminder to settle Month {month} building expenses via MABNA CARE (receipt or cash).'**
+  String smartReminderPushBody(int month);
+
+  /// No description provided for @earlyPayersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fastest Payers This Month'**
+  String get earlyPayersTitle;
+
+  /// No description provided for @earlyPayerRank1.
+  ///
+  /// In en, this message translates to:
+  /// **'1st Early Payer'**
+  String get earlyPayerRank1;
+
+  /// No description provided for @earlyPayerRank2.
+  ///
+  /// In en, this message translates to:
+  /// **'2nd Early Payer'**
+  String get earlyPayerRank2;
+
+  /// No description provided for @earlyPayerRank3.
+  ///
+  /// In en, this message translates to:
+  /// **'3rd Early Payer'**
+  String get earlyPayerRank3;
+
+  /// No description provided for @earlyRank1Short.
+  ///
+  /// In en, this message translates to:
+  /// **'1st Place'**
+  String get earlyRank1Short;
+
+  /// No description provided for @earlyRank2Short.
+  ///
+  /// In en, this message translates to:
+  /// **'2nd Place'**
+  String get earlyRank2Short;
+
+  /// No description provided for @earlyRank3Short.
+  ///
+  /// In en, this message translates to:
+  /// **'3rd Place'**
+  String get earlyRank3Short;
+
+  /// No description provided for @pushDevicesCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Push-Enabled Devices'**
+  String get pushDevicesCardTitle;
+
+  /// No description provided for @pushDevicesTotalKpi.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Devices'**
+  String get pushDevicesTotalKpi;
+
+  /// No description provided for @pushDevicesAptsKpi.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Apts'**
+  String get pushDevicesAptsKpi;
+
+  /// No description provided for @pushDevicesAdminKpi.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin Devices'**
+  String get pushDevicesAdminKpi;
+
+  /// No description provided for @pushDevicesEnabledListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Push-Enabled Apartments:'**
+  String get pushDevicesEnabledListTitle;
+
+  /// No description provided for @pushDevicesNotEnabledListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Enabled Yet:'**
+  String get pushDevicesNotEnabledListTitle;
+
+  /// No description provided for @pushDevicesCountPill.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} device(s)'**
+  String pushDevicesCountPill(int count);
+
+  /// No description provided for @pushDevicesNoneYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No apartments linked to push yet'**
+  String get pushDevicesNoneYet;
 }
 
 class _AppLocalizationsDelegate

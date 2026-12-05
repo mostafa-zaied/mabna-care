@@ -6,6 +6,7 @@ import '../core/theme/app_spacing.dart';
 import '../core/theme/app_typography.dart';
 import '../cubit/building_cubit.dart';
 import '../cubit/building_state.dart';
+import '../services/building_service.dart';
 import '../models/building_models.dart';
 import '../widgets/common/app_button.dart';
 import '../widgets/common/app_card.dart';
@@ -353,6 +354,11 @@ class AdminSettingsScreen extends StatelessWidget {
 
                   // 4. Manual Push Notification Broadcast Card
                   _PushNotificationCard(cubit: cubit, state: state),
+
+                  const SizedBox(height: AppSpacing.md),
+
+                  // 4.5 Push-Enabled Devices Summary Card
+                  _PushDevicesSummaryCard(cubit: cubit, state: state),
 
                   if (state.isOwnerAdmin) ...[
                     const SizedBox(height: AppSpacing.md),
@@ -1607,6 +1613,333 @@ class _BuildingAccessGateCardState extends State<_BuildingAccessGateCard> {
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _PushDevicesSummaryCard extends StatefulWidget {
+  final BuildingCubit cubit;
+  final BuildingState state;
+
+  const _PushDevicesSummaryCard({
+    required this.cubit,
+    required this.state,
+  });
+
+  @override
+  State<_PushDevicesSummaryCard> createState() =>
+      _PushDevicesSummaryCardState();
+}
+
+class _PushDevicesSummaryCardState extends State<_PushDevicesSummaryCard> {
+  PushDevicesSummary? _summary;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() => _loading = true);
+    final res = await widget.cubit.fetchPushDevicesSummary();
+    if (!mounted) return;
+    setState(() {
+      _summary = res;
+      _loading = false;
+    });
+  }
+
+  String _formatLastActive(DateTime? dt) {
+    if (dt == null) return '';
+    final local = dt.toLocal();
+    final d = local.day.toString().padLeft(2, '0');
+    final m = local.month.toString().padLeft(2, '0');
+    final h = local.hour.toString().padLeft(2, '0');
+    final min = local.minute.toString().padLeft(2, '0');
+    return '$d/$m • $h:$min';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.state.s;
+    final isDark = widget.state.isDarkMode;
+    final summary = _summary;
+    final currentMonth = widget.state.currentMonth;
+    final closed = widget.state.closedAptNums;
+    final maxClosed =
+        closed.isEmpty ? 0 : closed.reduce((a, b) => a > b ? a : b);
+    final totalApts = currentMonth == null
+        ? 18
+        : ((currentMonth.aptsCount + closed.length) > maxClosed
+            ? (currentMonth.aptsCount + closed.length)
+            : maxClosed);
+
+    final enabledAptNums =
+        summary?.apartments.map((a) => a.aptNum).toSet() ?? const <int>{};
+    final notEnabledApts = [
+      for (int i = 1; i <= totalApts; i++)
+        if (!enabledAptNums.contains(i)) i,
+    ];
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: isDark ? 0.20 : 0.12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+                child: Icon(
+                  Icons.devices_rounded,
+                  size: 18,
+                  color: AppColors.primaryText(isDark),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  s.pushDevicesCardTitle,
+                  style: AppTypography.headline.copyWith(
+                    fontSize: 15,
+                    color: AppColors.textPrimary(isDark),
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: s.refreshTooltip,
+                visualDensity: VisualDensity.compact,
+                onPressed: _loading ? null : _load,
+                icon: Icon(
+                  Icons.refresh_rounded,
+                  size: 18,
+                  color: AppColors.textSecondary(isDark),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          if (_loading)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+              child: Center(
+                child: SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2.2),
+                ),
+              ),
+            )
+          else if (summary != null) ...[
+            // 3 KPIs: Total Devices | Active Apts | Admin Devices
+            Row(
+              children: [
+                Expanded(
+                  child: _kpiTile(
+                    label: s.pushDevicesTotalKpi,
+                    value: '${summary.totalDevices}',
+                    color: AppColors.primaryText(isDark),
+                    isDark: isDark,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: _kpiTile(
+                    label: s.pushDevicesAptsKpi,
+                    value: '${summary.apartments.length}/$totalApts',
+                    color: AppColors.emeraldText(isDark),
+                    isDark: isDark,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: _kpiTile(
+                    label: s.pushDevicesAdminKpi,
+                    value: '${summary.adminDevices}',
+                    color: AppColors.warningText(isDark),
+                    isDark: isDark,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+
+            // Enabled Apartments List
+            Text(
+              s.pushDevicesEnabledListTitle,
+              style: AppTypography.caption.copyWith(
+                color: AppColors.emeraldText(isDark),
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            if (summary.apartments.isEmpty)
+              Text(
+                s.pushDevicesNoneYet,
+                style: AppTypography.caption.copyWith(
+                  color: AppColors.textSecondary(isDark),
+                ),
+              )
+            else
+              Column(
+                children: [
+                  for (final item in summary.apartments)
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 6),
+                      padding: const EdgeInsetsDirectional.symmetric(
+                        horizontal: AppSpacing.sm + 2,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.emerald
+                            .withValues(alpha: isDark ? 0.14 : 0.08),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                        border: Border.all(
+                          color: AppColors.emerald.withValues(alpha: 0.30),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.notifications_active_rounded,
+                            size: 15,
+                            color: AppColors.emeraldText(isDark),
+                          ),
+                          const SizedBox(width: AppSpacing.xs + 2),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  widget.state.aptLabel(item.aptNum),
+                                  style: AppTypography.caption.copyWith(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.textPrimary(isDark),
+                                  ),
+                                ),
+                                if (item.lastActive != null)
+                                  Text(
+                                    '${item.platforms.join(', ')} • ${_formatLastActive(item.lastActive)}',
+                                    style: AppTypography.caption.copyWith(
+                                      fontSize: 10,
+                                      color: AppColors.textSecondary(isDark),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.card(isDark),
+                              borderRadius: BorderRadius.circular(AppRadius.pill),
+                              border: Border.all(color: AppColors.border(isDark)),
+                            ),
+                            child: Text(
+                              s.pushDevicesCountPill(item.devicesCount),
+                              style: AppTypography.caption.copyWith(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.emeraldText(isDark),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+
+            if (notEnabledApts.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                '${s.pushDevicesNotEnabledListTitle} (${notEnabledApts.length})',
+                style: AppTypography.caption.copyWith(
+                  color: AppColors.textSecondary(isDark),
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final n in notEnabledApts)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface(isDark),
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                        border: Border.all(color: AppColors.border(isDark)),
+                      ),
+                      child: Text(
+                        widget.state.aptLabel(n),
+                        style: AppTypography.caption.copyWith(
+                          fontSize: 10.5,
+                          color: AppColors.textSecondary(isDark),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _kpiTile({
+    required String label,
+    required String value,
+    required Color color,
+    required bool isDark,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppColors.surface(isDark),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.border(isDark)),
+      ),
+      child: Column(
+        children: [
+          Text(
+            value,
+            style: AppTypography.statAmount.copyWith(
+              fontSize: 16,
+              fontWeight: FontWeight.w900,
+              color: color,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: AppTypography.caption.copyWith(
+              fontSize: 10,
+              color: AppColors.textSecondary(isDark),
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ],
       ),
     );

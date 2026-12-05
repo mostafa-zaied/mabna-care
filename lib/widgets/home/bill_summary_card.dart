@@ -922,48 +922,45 @@ class _UtilityReceiptsBar extends StatelessWidget {
     final waterLabel = month.coreLabel('water', s.waterBillLabel);
     final elecLabel = month.coreLabel('elec', s.elecBillLabel);
 
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (showWater)
-          Expanded(
-            child: _pill(
-              context: context,
-              isDark: isDark,
-              icon: Icons.water_drop_outlined,
-              color: AppColors.water,
-              label: waterLabel,
-              hasReceipt: hasWater,
-              onTap: hasWater
-                  ? () => _viewReceipt(
-                        context,
-                        utilityKey: 'water',
-                        label: waterLabel,
-                        url: month.waterReceiptUrl,
-                        localBytes: month.waterLocalBytes,
-                      )
-                  : (state.isAdminAuthenticated ? () => _pickAndUpload(context, 'water') : null),
-            ),
+          _pill(
+            context: context,
+            isDark: isDark,
+            icon: Icons.water_drop_outlined,
+            color: AppColors.water,
+            label: waterLabel,
+            hasReceipt: hasWater,
+            onTap: hasWater
+                ? () => _viewReceipt(
+                      context,
+                      utilityKey: 'water',
+                      label: waterLabel,
+                      url: month.waterReceiptUrl,
+                      localBytes: month.waterLocalBytes,
+                    )
+                : (state.isAdminAuthenticated ? () => _pickAndUpload(context, 'water') : null),
           ),
-        if (showWater && showElec) const SizedBox(width: AppSpacing.xs),
+        if (showWater && showElec) const SizedBox(height: AppSpacing.xs),
         if (showElec)
-          Expanded(
-            child: _pill(
-              context: context,
-              isDark: isDark,
-              icon: Icons.bolt_rounded,
-              color: AppColors.electricity,
-              label: elecLabel,
-              hasReceipt: hasElec,
-              onTap: hasElec
-                  ? () => _viewReceipt(
-                        context,
-                        utilityKey: 'elec',
-                        label: elecLabel,
-                        url: month.elecReceiptUrl,
-                        localBytes: month.elecLocalBytes,
-                      )
-                  : (state.isAdminAuthenticated ? () => _pickAndUpload(context, 'elec') : null),
-            ),
+          _pill(
+            context: context,
+            isDark: isDark,
+            icon: Icons.bolt_rounded,
+            color: AppColors.electricity,
+            label: elecLabel,
+            hasReceipt: hasElec,
+            onTap: hasElec
+                ? () => _viewReceipt(
+                      context,
+                      utilityKey: 'elec',
+                      label: elecLabel,
+                      url: month.elecReceiptUrl,
+                      localBytes: month.elecLocalBytes,
+                    )
+                : (state.isAdminAuthenticated ? () => _pickAndUpload(context, 'elec') : null),
           ),
       ],
     );

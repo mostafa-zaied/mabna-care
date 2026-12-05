@@ -2047,4 +2047,89 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orDividerLabel => 'or';
+
+  @override
+  String smartReminderBtn(int count) {
+    return 'Remind ($count)';
+  }
+
+  @override
+  String get smartReminderTitle => 'Remind Unpaid Apartments';
+
+  @override
+  String smartReminderSubtitle(int count, int month, int total) {
+    return '$count unpaid apts for Month $month • Total $total EGP';
+  }
+
+  @override
+  String get smartReminderSendGroupWa => 'Group WhatsApp';
+
+  @override
+  String get smartReminderCopyGroup => 'Copy Group Msg';
+
+  @override
+  String get smartReminderSendPush => 'Push Unpaid Apts';
+
+  @override
+  String get smartReminderWaDirectBtn => 'WhatsApp';
+
+  @override
+  String get smartReminderCopiedToast => '✅ Reminder message copied';
+
+  @override
+  String smartReminderPushTitle(int month) {
+    return 'Month $month Bill Reminder';
+  }
+
+  @override
+  String smartReminderPushBody(int month) {
+    return 'Gentle reminder to settle Month $month building expenses via MABNA CARE (receipt or cash).';
+  }
+
+  @override
+  String get earlyPayersTitle => 'Fastest Payers This Month';
+
+  @override
+  String get earlyPayerRank1 => '1st Early Payer';
+
+  @override
+  String get earlyPayerRank2 => '2nd Early Payer';
+
+  @override
+  String get earlyPayerRank3 => '3rd Early Payer';
+
+  @override
+  String get earlyRank1Short => '1st Place';
+
+  @override
+  String get earlyRank2Short => '2nd Place';
+
+  @override
+  String get earlyRank3Short => '3rd Place';
+
+  @override
+  String get pushDevicesCardTitle => 'Push-Enabled Devices';
+
+  @override
+  String get pushDevicesTotalKpi => 'Total Devices';
+
+  @override
+  String get pushDevicesAptsKpi => 'Active Apts';
+
+  @override
+  String get pushDevicesAdminKpi => 'Admin Devices';
+
+  @override
+  String get pushDevicesEnabledListTitle => 'Push-Enabled Apartments:';
+
+  @override
+  String get pushDevicesNotEnabledListTitle => 'Not Enabled Yet:';
+
+  @override
+  String pushDevicesCountPill(int count) {
+    return '$count device(s)';
+  }
+
+  @override
+  String get pushDevicesNoneYet => 'No apartments linked to push yet';
 }

@@ -27,6 +27,34 @@ class BuildingDataState {
   });
 }
 
+class PushAptDeviceInfo {
+  final int aptNum;
+  final int devicesCount;
+  final List<String> platforms;
+  final DateTime? lastActive;
+
+  const PushAptDeviceInfo({
+    required this.aptNum,
+    required this.devicesCount,
+    required this.platforms,
+    this.lastActive,
+  });
+}
+
+class PushDevicesSummary {
+  final int totalDevices;
+  final int adminDevices;
+  final int unlinkedDevices;
+  final List<PushAptDeviceInfo> apartments;
+
+  const PushDevicesSummary({
+    required this.totalDevices,
+    required this.adminDevices,
+    required this.unlinkedDevices,
+    required this.apartments,
+  });
+}
+
 class BuildingService {
   bool get _useSupabase {
     if (!AppConfig.isSupabaseConfigured) return false;
@@ -1553,6 +1581,68 @@ class BuildingService {
       return const {};
     } catch (_) {
       return const {};
+    }
+  }
+
+  Future<PushDevicesSummary?> fetchPushDevicesSummary(String adminPass) async {
+    if (!_useSupabase) {
+      return PushDevicesSummary(
+        totalDevices: 5,
+        adminDevices: 1,
+        unlinkedDevices: 1,
+        apartments: [
+          PushAptDeviceInfo(
+            aptNum: 1,
+            devicesCount: 2,
+            platforms: const ['web'],
+            lastActive: DateTime.now().subtract(const Duration(hours: 2)),
+          ),
+          PushAptDeviceInfo(
+            aptNum: 2,
+            devicesCount: 1,
+            platforms: const ['web'],
+            lastActive: DateTime.now().subtract(const Duration(days: 1)),
+          ),
+        ],
+      );
+    }
+    try {
+      final res = await Supabase.instance.client.rpc(
+        'admin_get_push_devices_summary',
+        params: {'p_admin_pass': adminPass},
+      );
+      if (res is Map && res['ok'] == true) {
+        final rawApts = res['apartments'];
+        final aptList = <PushAptDeviceInfo>[];
+        if (rawApts is List) {
+          for (final item in rawApts) {
+            if (item is Map) {
+              final aptNum = (item['apt_num'] as num?)?.toInt();
+              if (aptNum == null) continue;
+              final count = (item['devices_count'] as num?)?.toInt() ?? 1;
+              final platforms = (item['platforms'] is List)
+                  ? (item['platforms'] as List).map((e) => e.toString()).toList()
+                  : const <String>['web'];
+              final lastRaw = item['last_active']?.toString();
+              aptList.add(PushAptDeviceInfo(
+                aptNum: aptNum,
+                devicesCount: count,
+                platforms: platforms,
+                lastActive: lastRaw != null ? DateTime.tryParse(lastRaw) : null,
+              ));
+            }
+          }
+        }
+        return PushDevicesSummary(
+          totalDevices: (res['total_devices'] as num?)?.toInt() ?? 0,
+          adminDevices: (res['admin_devices'] as num?)?.toInt() ?? 0,
+          unlinkedDevices: (res['unlinked_devices'] as num?)?.toInt() ?? 0,
+          apartments: aptList,
+        );
+      }
+      return null;
+    } catch (_) {
+      return null;
     }
   }
 

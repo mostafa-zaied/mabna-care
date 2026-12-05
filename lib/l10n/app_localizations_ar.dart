@@ -2030,4 +2030,89 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get orDividerLabel => 'أو';
+
+  @override
+  String smartReminderBtn(int count) {
+    return 'تذكير ($count)';
+  }
+
+  @override
+  String get smartReminderTitle => 'تذكير الشقق المتبقية';
+
+  @override
+  String smartReminderSubtitle(int count, int month, int total) {
+    return '$count شقة متبقية لشهر $month • إجمالي $total ج.م';
+  }
+
+  @override
+  String get smartReminderSendGroupWa => 'تذكير جماعي واتساب';
+
+  @override
+  String get smartReminderCopyGroup => 'نسخ للجروب';
+
+  @override
+  String get smartReminderSendPush => 'إشعار للشقق المتبقية';
+
+  @override
+  String get smartReminderWaDirectBtn => 'واتساب';
+
+  @override
+  String get smartReminderCopiedToast => '✅ تم نسخ رسالة التذكير';
+
+  @override
+  String smartReminderPushTitle(int month) {
+    return 'تذكير بمصاريف شهر $month';
+  }
+
+  @override
+  String smartReminderPushBody(int month) {
+    return 'تذكير لطيف بسرعة سداد مصاريف العمارة لشهر $month ورفع الإيصال أو الدفع كاش عبر MABNA CARE.';
+  }
+
+  @override
+  String get earlyPayersTitle => 'أسرع المسددين هذا الشهر';
+
+  @override
+  String get earlyPayerRank1 => 'المركز الأول في السداد المبكر';
+
+  @override
+  String get earlyPayerRank2 => 'المركز الثاني في السداد المبكر';
+
+  @override
+  String get earlyPayerRank3 => 'المركز الثالث في السداد المبكر';
+
+  @override
+  String get earlyRank1Short => 'المركز الأول';
+
+  @override
+  String get earlyRank2Short => 'المركز الثاني';
+
+  @override
+  String get earlyRank3Short => 'المركز الثالث';
+
+  @override
+  String get pushDevicesCardTitle => 'الأجهزة المفعّلة للإشعارات';
+
+  @override
+  String get pushDevicesTotalKpi => 'إجمالي الأجهزة';
+
+  @override
+  String get pushDevicesAptsKpi => 'شقق مفعّلة';
+
+  @override
+  String get pushDevicesAdminKpi => 'أجهزة الإدارة';
+
+  @override
+  String get pushDevicesEnabledListTitle => 'الشقق المفعّلة للإشعارات:';
+
+  @override
+  String get pushDevicesNotEnabledListTitle => 'شقق لم تفعّل الإشعارات بعد:';
+
+  @override
+  String pushDevicesCountPill(int count) {
+    return '$count جهاز';
+  }
+
+  @override
+  String get pushDevicesNoneYet => 'لا توجد شقق مربوطة بالإشعارات بعد';
 }

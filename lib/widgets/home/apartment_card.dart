@@ -18,6 +18,8 @@ class ApartmentCard extends StatefulWidget {
   final String? extraBadgeText;
   final IconData? lockIcon;
   final Color? lockIconColor;
+  final int? earlyPayerRank;
+  final String? earlyPayerTooltip;
   final VoidCallback onTap;
 
   const ApartmentCard({
@@ -34,6 +36,8 @@ class ApartmentCard extends StatefulWidget {
     this.extraBadgeText,
     this.lockIcon,
     this.lockIconColor,
+    this.earlyPayerRank,
+    this.earlyPayerTooltip,
     required this.onTap,
   });
 
@@ -262,11 +266,30 @@ class _ApartmentCardState extends State<ApartmentCard> {
                           ),
                         ),
                       ),
-                    if (widget.hasReceipt)
-                      Icon(
-                        Icons.receipt_long_rounded,
-                        size: 14,
-                        color: AppColors.emeraldText(isDark).withValues(alpha: 0.8),
+                    if (widget.isPaid &&
+                        (widget.earlyPayerRank != null || widget.hasReceipt))
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (widget.earlyPayerRank != null) ...[
+                            Tooltip(
+                              message: widget.earlyPayerTooltip ?? '',
+                              child: Text(
+                                widget.earlyPayerRank == 1
+                                    ? '🥇'
+                                    : (widget.earlyPayerRank == 2 ? '🥉' : '🥈'),
+                                style: const TextStyle(fontSize: 13.5, height: 1),
+                              ),
+                            ),
+                            if (widget.hasReceipt) const SizedBox(width: 4),
+                          ],
+                          if (widget.hasReceipt)
+                            Icon(
+                              Icons.receipt_long_rounded,
+                              size: 14,
+                              color: AppColors.emeraldText(isDark).withValues(alpha: 0.8),
+                            ),
+                        ],
                       ),
                   ],
                 ),

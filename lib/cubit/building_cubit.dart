@@ -1447,6 +1447,11 @@ class BuildingCubit extends Cubit<BuildingState> {
     return _service.fetchPushRegisteredApts(state.adminPass);
   }
 
+  Future<PushDevicesSummary?> fetchPushDevicesSummary() async {
+    if (!state.isAdminAuthenticated) return null;
+    return _service.fetchPushDevicesSummary(state.adminPass);
+  }
+
   /// Sends a manual broadcast notification from Admin Settings.
   /// Supports `audience`: `'admins'` (default test), `'all'`, or `'apartments'` with `targetAptNums`.
   Future<bool> sendManualPushNotification({

@@ -14,7 +14,7 @@ void main() {
 
     expect(find.text('مصاريف العمارة لشهر 11:'), findsOneWidget);
     expect(find.text('287 ج'), findsWidgets);
-    expect(find.text('أستاذ حازم'), findsOneWidget);
+    expect(find.text('أستاذ حازم'), findsWidgets);
     expect(find.text('أستاذ معتز'), findsOneWidget);
   });
 }

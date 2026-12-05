@@ -10,6 +10,7 @@ import '../../cubit/building_state.dart';
 import '../../models/building_models.dart';
 import '../dialogs/apartment_payment_dialog.dart';
 import '../dialogs/extra_charges_dialog.dart';
+import '../dialogs/smart_reminder_dialog.dart';
 import 'apartment_card.dart';
 
 class ApartmentsGrid extends StatefulWidget {
@@ -55,6 +56,20 @@ class _ApartmentsGridState extends State<ApartmentsGrid> {
     final activeCount = activeAptNums.length;
     final paidCount =
         activeAptNums.where((n) => month.payments.containsKey(n)).length;
+    final unpaidActiveApts =
+        activeAptNums.where((n) => !month.payments.containsKey(n)).toList();
+
+    // Top 3 earliest payers in this month (sorted by paidAt ascending)
+    final sortedPaidEntries = activeAptNums
+        .where((n) => month.payments.containsKey(n))
+        .map((n) => (aptNum: n, paidAt: month.payments[n]!.paidAt))
+        .toList()
+      ..sort((a, b) => a.paidAt.compareTo(b.paidAt));
+    final topEarlyPayers = sortedPaidEntries.take(3).toList();
+    final earlyRankMap = <int, int>{
+      for (int i = 0; i < topEarlyPayers.length; i++)
+        topEarlyPayers[i].aptNum: i + 1,
+    };
     final progress =
         activeCount > 0 ? (paidCount / activeCount).clamp(0.0, 1.0) : 0.0;
     final effectiveTab = state.closedAptNums.isEmpty ? 0 : _selectedTab;
@@ -149,6 +164,49 @@ class _ApartmentsGridState extends State<ApartmentsGrid> {
                         ),
                       ),
                     ),
+                  if (state.isAdminAuthenticated && unpaidActiveApts.isNotEmpty)
+                    InkWell(
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                      onTap: () => showSmartReminderDialog(
+                        context: context,
+                        cubit: context.read<BuildingCubit>(),
+                        state: state,
+                        month: month,
+                        unpaidAptNums: unpaidActiveApts,
+                      ),
+                      child: Container(
+                        padding: const EdgeInsetsDirectional.symmetric(
+                          horizontal: 9,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary
+                              .withValues(alpha: isDark ? 0.20 : 0.12),
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
+                          border: Border.all(
+                            color: AppColors.primary.withValues(alpha: 0.40),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.notifications_active_outlined,
+                              size: 13.5,
+                              color: AppColors.primaryText(isDark),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              s.smartReminderBtn(unpaidActiveApts.length),
+                              style: AppTypography.caption.copyWith(
+                                color: AppColors.primaryText(isDark),
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   Container(
                     padding: const EdgeInsetsDirectional.symmetric(
                       horizontal: 10,
@@ -230,6 +288,136 @@ class _ApartmentsGridState extends State<ApartmentsGrid> {
             ),
             const SizedBox(height: AppSpacing.md),
 
+            // Top 3 Early Payers Podium Strip
+            if (topEarlyPayers.isNotEmpty) ...[
+              Container(
+                padding: const EdgeInsetsDirectional.all(AppSpacing.sm + 2),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: AlignmentDirectional.topStart,
+                    end: AlignmentDirectional.bottomEnd,
+                    colors: isDark
+                        ? [
+                            const Color(0xFF1A2A42),
+                            const Color(0xFF142238),
+                          ]
+                        : [
+                            const Color(0xFFF6FAFF),
+                            const Color(0xFFFFFBF2),
+                          ],
+                  ),
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                  border: Border.all(
+                    color: AppColors.amber.withValues(alpha: isDark ? 0.34 : 0.30),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 24,
+                          height: 24,
+                          decoration: BoxDecoration(
+                            color: AppColors.amber.withValues(alpha: isDark ? 0.22 : 0.14),
+                            borderRadius: BorderRadius.circular(7),
+                          ),
+                          child: Icon(
+                            Icons.workspace_premium_rounded,
+                            size: 15,
+                            color: AppColors.warningText(isDark),
+                          ),
+                        ),
+                        const SizedBox(width: 7),
+                        Text(
+                          s.earlyPayersTitle,
+                          style: AppTypography.label.copyWith(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary(isDark),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Row(
+                      children: [
+                        for (int i = 0; i < topEarlyPayers.length; i++) ...[
+                          if (i > 0) const SizedBox(width: 6),
+                          Expanded(
+                            child: Builder(
+                              builder: (_) {
+                                final medal = i == 0 ? '🥇' : (i == 1 ? '🥉' : '🥈');
+                                final rankLabel = i == 0
+                                    ? s.earlyRank1Short
+                                    : (i == 1 ? s.earlyRank2Short : s.earlyRank3Short);
+                                final accent = i == 0
+                                    ? const Color(0xFFD49B2A)
+                                    : (i == 1
+                                        ? const Color(0xFF7B8FA6)
+                                        : const Color(0xFFB87344));
+                                return Container(
+                                  padding: const EdgeInsetsDirectional.symmetric(
+                                    horizontal: 6,
+                                    vertical: 8,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.card(isDark),
+                                    borderRadius: BorderRadius.circular(AppRadius.md),
+                                    border: Border.all(
+                                      color: accent.withValues(alpha: isDark ? 0.45 : 0.35),
+                                      width: i == 0 ? 1.3 : 1.0,
+                                    ),
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        medal,
+                                        style: const TextStyle(fontSize: 18, height: 1.1),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        rankLabel,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTypography.caption.copyWith(
+                                          fontSize: 9.5,
+                                          fontWeight: FontWeight.w800,
+                                          color: isDark
+                                              ? accent.withValues(alpha: 0.95)
+                                              : accent,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          state.aptLabel(topEarlyPayers[i].aptNum),
+                                          maxLines: 1,
+                                          style: AppTypography.caption.copyWith(
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w800,
+                                            color: AppColors.textPrimary(isDark),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+            ],
+
             // Active Apartments Grid
             LayoutBuilder(
               builder: (context, constraints) {
@@ -279,6 +467,12 @@ class _ApartmentsGridState extends State<ApartmentsGrid> {
                         lockIconColor = AppColors.amber;
                       }
                     }
+                    final earlyRank = earlyRankMap[aptNum];
+                    final earlyTooltip = earlyRank == 1
+                        ? s.earlyPayerRank1
+                        : (earlyRank == 2
+                            ? s.earlyPayerRank2
+                            : (earlyRank == 3 ? s.earlyPayerRank3 : null));
                     return ApartmentCard(
                       aptNum: aptNum,
                       label: state.aptLabel(aptNum),
@@ -294,6 +488,8 @@ class _ApartmentsGridState extends State<ApartmentsGrid> {
                           : null,
                       lockIcon: lockIcon,
                       lockIconColor: lockIconColor,
+                      earlyPayerRank: earlyRank,
+                      earlyPayerTooltip: earlyTooltip,
                       onTap: () => widget.onTapApartment(aptNum),
                     );
                   },

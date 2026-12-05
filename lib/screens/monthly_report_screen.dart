@@ -854,6 +854,115 @@ class _StatementPaperA extends StatelessWidget {
                   ),
                 ],
 
+                // 4.5 Top 3 Early Payers Recognition
+                Builder(
+                  builder: (_) {
+                    final closedSet = state.closedAptNums.toSet();
+                    final paidSorted = month.payments.entries
+                        .where((e) => !closedSet.contains(e.key))
+                        .toList()
+                      ..sort((a, b) => a.value.paidAt.compareTo(b.value.paidAt));
+                    final top3 = paidSorted.take(3).toList();
+                    if (top3.isEmpty) return const SizedBox.shrink();
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 14),
+                      child: Container(
+                        padding: const EdgeInsetsDirectional.all(12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFFBEB),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFFFDE68A)),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(
+                                  Icons.workspace_premium_rounded,
+                                  size: 16,
+                                  color: Color(0xFFB45309),
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  s.earlyPayersTitle,
+                                  style: const TextStyle(
+                                    color: Color(0xFF92400E),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                for (int i = 0; i < top3.length; i++) ...[
+                                  if (i > 0) const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                        vertical: 7,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(
+                                          color: i == 0
+                                              ? const Color(0xFFF59E0B)
+                                              : const Color(0xFFE2E8F0),
+                                        ),
+                                      ),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            i == 0 ? '🥇' : (i == 1 ? '🥉' : '🥈'),
+                                            style: const TextStyle(fontSize: 16, height: 1.1),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            i == 0
+                                                ? s.earlyRank1Short
+                                                : (i == 1
+                                                    ? s.earlyRank2Short
+                                                    : s.earlyRank3Short),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              color: Color(0xFFB45309),
+                                              fontSize: 9.5,
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Text(
+                                              state.aptLabel(top3[i].key),
+                                              maxLines: 1,
+                                              style: const TextStyle(
+                                                color: Color(0xFF0F172A),
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+
                 // 5. Emergency Fund Summary
                 if (showEmergency) ...[
                   const SizedBox(height: 16),
