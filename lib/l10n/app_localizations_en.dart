@@ -1333,7 +1333,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please enter a name and either a phone number or a card photo';
 
   @override
-  String get contactTapToZoomHint => 'Tap to zoom card';
+  String get contactTapToZoomHint => 'Tap to zoom image';
 
   @override
   String get contactViewCardBtn => 'View Full Card';

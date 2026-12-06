@@ -1320,7 +1320,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'يرجى إدخال الاسم مع رقم الهاتف أو صورة الكارت';
 
   @override
-  String get contactTapToZoomHint => 'اضغط لتكبير الكارت';
+  String get contactTapToZoomHint => 'اضغط لتكبير الصورة';
 
   @override
   String get contactViewCardBtn => 'عرض الكارت بالحجم الكامل';

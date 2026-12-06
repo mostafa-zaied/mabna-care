@@ -2446,7 +2446,7 @@ abstract class AppLocalizations {
   /// No description provided for @contactTapToZoomHint.
   ///
   /// In en, this message translates to:
-  /// **'Tap to zoom card'**
+  /// **'Tap to zoom image'**
   String get contactTapToZoomHint;
 
   /// No description provided for @contactViewCardBtn.

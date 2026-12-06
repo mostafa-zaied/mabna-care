@@ -390,7 +390,7 @@
   "contactPickGalleryBtn": "من المعرض",
   "contactPhoneOptionalHint": "أو اتركه فارغاً عند إرفاق صورة الكارت",
   "errContactNameOrCardRequired": "يرجى إدخال الاسم مع رقم الهاتف أو صورة الكارت",
-  "contactTapToZoomHint": "اضغط لتكبير الكارت",
+  "contactTapToZoomHint": "اضغط لتكبير الصورة",
   "contactViewCardBtn": "عرض الكارت بالحجم الكامل",
   "renameExpenseTitle": "تعديل اسم البند",
   "expenseRenamedToast": "✅ تم تعديل اسم البند بنجاح",

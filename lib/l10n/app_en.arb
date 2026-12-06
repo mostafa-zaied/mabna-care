@@ -774,7 +774,7 @@
   "contactPickGalleryBtn": "From Gallery",
   "contactPhoneOptionalHint": "Optional if card photo is attached",
   "errContactNameOrCardRequired": "Please enter a name and either a phone number or a card photo",
-  "contactTapToZoomHint": "Tap to zoom card",
+  "contactTapToZoomHint": "Tap to zoom image",
   "contactViewCardBtn": "View Full Card",
   "renameExpenseTitle": "Rename Expense Field",
   "expenseRenamedToast": "✅ Expense name updated",

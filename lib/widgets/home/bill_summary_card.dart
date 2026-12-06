@@ -11,6 +11,7 @@ import '../../cubit/building_cubit.dart';
 import '../../cubit/building_state.dart';
 import '../../models/building_models.dart';
 import '../common/expense_stat_card.dart';
+import '../common/zoomable_image_view.dart';
 import 'admin_edit_panel.dart';
 
 class BillSummaryCard extends StatelessWidget {
@@ -866,11 +867,13 @@ class _UtilityReceiptsBar extends StatelessWidget {
         content: SizedBox(
           width: 360,
           child: SingleChildScrollView(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              child: localBytes != null
-                  ? Image.memory(localBytes, fit: BoxFit.contain)
-                  : Image.network(url!, fit: BoxFit.contain),
+            child: ZoomableImageView(
+              bytes: localBytes,
+              imageUrl: url,
+              tapToZoomLabel: s.contactTapToZoomHint,
+              title: s.utilityReceiptDialogTitle(label),
+              width: double.infinity,
+              fit: BoxFit.contain,
             ),
           ),
         ),

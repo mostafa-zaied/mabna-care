@@ -14,6 +14,7 @@ import '../cubit/building_state.dart';
 import '../models/building_models.dart';
 import '../widgets/common/app_button.dart';
 import '../widgets/common/app_card.dart';
+import '../widgets/common/zoomable_image_view.dart';
 import '../widgets/dialogs/confirm_delete_dialog.dart';
 
 class ContactsScreen extends StatefulWidget {
@@ -1062,78 +1063,19 @@ class _ContactCard extends StatelessWidget {
           ),
           if (showCardPreview && contact.hasCardImage) ...[
             const SizedBox(height: AppSpacing.sm),
-            GestureDetector(
-              onTap: onViewCard,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                child: Container(
-                  height: 175,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: AppColors.surface(isDark),
-                    border: Border.all(color: AppColors.border(isDark)),
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                  ),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      if (contact.localCardBytes != null)
-                        Image.memory(
-                          contact.localCardBytes!,
-                          fit: BoxFit.cover,
-                        )
-                      else
-                        Image.network(
-                          contact.cardImageUrl!,
-                          fit: BoxFit.cover,
-                          loadingBuilder: (_, child, progress) {
-                            if (progress == null) return child;
-                            return const Center(
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            );
-                          },
-                        ),
-                      PositionedDirectional(
-                        bottom: 8,
-                        end: 8,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.68),
-                            borderRadius: BorderRadius.circular(AppRadius.pill),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.zoom_in_rounded,
-                                size: 13,
-                                color: Colors.white,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                tapToZoomLabel,
-                                style: AppTypography.caption.copyWith(
-                                  fontSize: 10.5,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+            ZoomableImageView(
+              bytes: contact.localCardBytes,
+              imageUrl: contact.cardImageUrl,
+              tapToZoomLabel: tapToZoomLabel,
+              title: contact.name,
+              height: 175,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              showBorder: true,
             ),
           ],
-          const SizedBox(height: AppSpacing.sm),
-          if (showPhoneActions && onCall != null)
+          if (showPhoneActions && onCall != null) ...[
+            const SizedBox(height: AppSpacing.sm),
             Row(
               children: [
                 Expanded(
@@ -1185,30 +1127,8 @@ class _ContactCard extends StatelessWidget {
                   ),
                 ],
               ],
-            )
-          else if (showCardPreview && onViewCard != null)
-            OutlinedButton.icon(
-              onPressed: onViewCard,
-              style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                side: BorderSide(color: AppColors.primary.withValues(alpha: 0.4)),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
-              ),
-              icon: Icon(
-                Icons.zoom_in_rounded,
-                size: 16,
-                color: AppColors.primaryText(isDark),
-              ),
-              label: Text(
-                viewCardLabel,
-                style: AppTypography.label.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primaryText(isDark),
-                ),
-              ),
             ),
+          ],
         ],
       ),
     );

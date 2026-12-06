@@ -13,6 +13,7 @@ import '../../cubit/building_state.dart';
 import '../../models/building_models.dart';
 import '../common/app_button.dart';
 import '../common/busy_overlay.dart';
+import '../common/zoomable_image_view.dart';
 import 'confirm_delete_dialog.dart';
 import 'digital_receipt_screen.dart';
 
@@ -174,13 +175,13 @@ Future<void> showApartmentPaymentDialog({
                           ),
                         ),
                         const SizedBox(height: AppSpacing.sm),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(AppRadius.md),
-                          child: Image.memory(
-                            existing.localBytes!,
-                            height: 210,
-                            fit: BoxFit.contain,
-                          ),
+                        ZoomableImageView(
+                          bytes: existing.localBytes,
+                          tapToZoomLabel: s.contactTapToZoomHint,
+                          title: state.aptLabel(aptNum),
+                          height: 210,
+                          width: double.infinity,
+                          fit: BoxFit.contain,
                         ),
                       ] else if (existing.receiptUrl != null && existing.receiptUrl!.isNotEmpty) ...[
                         Text(
@@ -190,13 +191,13 @@ Future<void> showApartmentPaymentDialog({
                           ),
                         ),
                         const SizedBox(height: AppSpacing.sm),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(AppRadius.md),
-                          child: Image.network(
-                            existing.receiptUrl!,
-                            height: 210,
-                            fit: BoxFit.contain,
-                          ),
+                        ZoomableImageView(
+                          imageUrl: existing.receiptUrl,
+                          tapToZoomLabel: s.contactTapToZoomHint,
+                          title: state.aptLabel(aptNum),
+                          height: 210,
+                          width: double.infinity,
+                          fit: BoxFit.contain,
                         ),
                       ] else
                         Row(
@@ -654,13 +655,13 @@ Future<void> showApartmentPaymentDialog({
                                     ),
                                   ),
                                   const SizedBox(height: AppSpacing.sm),
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(AppRadius.md),
-                                    child: Image.memory(
-                                      pickedBytes!,
-                                      height: 110,
-                                      fit: BoxFit.contain,
-                                    ),
+                                  ZoomableImageView(
+                                    bytes: pickedBytes,
+                                    tapToZoomLabel: s.contactTapToZoomHint,
+                                    title: pickedName,
+                                    height: 120,
+                                    width: double.infinity,
+                                    fit: BoxFit.contain,
                                   ),
                                 ],
                               )),
