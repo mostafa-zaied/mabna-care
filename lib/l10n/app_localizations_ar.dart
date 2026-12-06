@@ -2115,4 +2115,39 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pushDevicesNoneYet => 'لا توجد شقق مربوطة بالإشعارات بعد';
+
+  @override
+  String get copyPhoneBtn => 'نسخ الرقم';
+
+  @override
+  String copyAmountBtn(int amount) {
+    return 'نسخ المبلغ ($amount)';
+  }
+
+  @override
+  String get copiedShortBtn => 'تم النسخ ✓';
+
+  @override
+  String dueTodayBadge(int day) {
+    return 'آخر يوم للسداد اليوم! (يوم $day)';
+  }
+
+  @override
+  String dueTomorrowBadge(int day) {
+    return 'متبقي يوم واحد • آخر موعد يوم $day';
+  }
+
+  @override
+  String dueInDaysBadge(int days, int day) {
+    return 'متبقي $days أيام • آخر موعد يوم $day';
+  }
+
+  @override
+  String get reportClosedInOneDay =>
+      '🎉 تم إغلاق تحصيل الشهر بالكامل في يوم واحد!';
+
+  @override
+  String reportClosedInDays(int days) {
+    return '🎉 تم إغلاق تحصيل الشهر بالكامل خلال $days أيام!';
+  }
 }

@@ -370,10 +370,51 @@ class BillSummaryCard extends StatelessWidget {
                           Builder(
                             builder: (_) {
                               final pastDue = month.isPastDue;
-                              final c = pastDue ? AppColors.danger : AppColors.primary;
-                              final fg = pastDue
-                                  ? AppColors.dangerText(isDark)
-                                  : AppColors.primaryText(isDark);
+                              final now = DateTime.now();
+                              final today = DateTime(now.year, now.month, now.day);
+                              final dueDate = DateTime(
+                                month.yearNum,
+                                month.monthNum,
+                                month.dueDay,
+                              );
+                              final daysLeft = dueDate.difference(today).inDays;
+                              final isUrgent = !pastDue && daysLeft <= 3 && daysLeft >= 0;
+
+                              final Color c;
+                              final Color fg;
+                              final IconData badgeIcon;
+                              final String badgeText;
+
+                              if (pastDue) {
+                                c = AppColors.danger;
+                                fg = AppColors.dangerText(isDark);
+                                badgeIcon = Icons.warning_amber_rounded;
+                                badgeText =
+                                    '${s.dueDatePassedBanner(month.monthNum, month.dueDay)} (${s.overdueCountPill(month.unpaidCount)})';
+                              } else if (daysLeft == 0) {
+                                c = AppColors.amber;
+                                fg = AppColors.warningText(isDark);
+                                badgeIcon = Icons.timer_outlined;
+                                badgeText = s.dueTodayBadge(month.dueDay);
+                              } else if (daysLeft == 1) {
+                                c = AppColors.amber;
+                                fg = AppColors.warningText(isDark);
+                                badgeIcon = Icons.timer_outlined;
+                                badgeText = s.dueTomorrowBadge(month.dueDay);
+                              } else if (daysLeft > 1) {
+                                c = isUrgent ? AppColors.amber : AppColors.primary;
+                                fg = isUrgent
+                                    ? AppColors.warningText(isDark)
+                                    : AppColors.primaryText(isDark);
+                                badgeIcon = Icons.timer_outlined;
+                                badgeText = s.dueInDaysBadge(daysLeft, month.dueDay);
+                              } else {
+                                c = AppColors.primary;
+                                fg = AppColors.primaryText(isDark);
+                                badgeIcon = Icons.event_available_rounded;
+                                badgeText = s.dueDateBanner(month.monthNum, month.dueDay);
+                              }
+
                               return Container(
                                 padding: const EdgeInsetsDirectional.symmetric(
                                   horizontal: 9,
@@ -383,25 +424,19 @@ class BillSummaryCard extends StatelessWidget {
                                   color: c.withValues(alpha: isDark ? 0.18 : 0.11),
                                   borderRadius: BorderRadius.circular(AppRadius.sm + 2),
                                   border: Border.all(
-                                    color: c.withValues(alpha: pastDue ? 0.48 : 0.30),
+                                    color: c.withValues(
+                                      alpha: (pastDue || isUrgent) ? 0.48 : 0.30,
+                                    ),
                                   ),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(
-                                      pastDue
-                                          ? Icons.warning_amber_rounded
-                                          : Icons.event_available_rounded,
-                                      size: 13.5,
-                                      color: fg,
-                                    ),
+                                    Icon(badgeIcon, size: 13.5, color: fg),
                                     const SizedBox(width: 4),
                                     Flexible(
                                       child: Text(
-                                        pastDue
-                                            ? '${s.dueDatePassedBanner(month.monthNum, month.dueDay)} (${s.overdueCountPill(month.unpaidCount)})'
-                                            : s.dueDateBanner(month.monthNum, month.dueDay),
+                                        badgeText,
                                         style: AppTypography.caption.copyWith(
                                           fontSize: 10.5,
                                           fontWeight: FontWeight.w800,

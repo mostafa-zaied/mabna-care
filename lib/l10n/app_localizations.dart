@@ -3882,6 +3882,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No apartments linked to push yet'**
   String get pushDevicesNoneYet;
+
+  /// No description provided for @copyPhoneBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Number'**
+  String get copyPhoneBtn;
+
+  /// No description provided for @copyAmountBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Amount ({amount})'**
+  String copyAmountBtn(int amount);
+
+  /// No description provided for @copiedShortBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied ✓'**
+  String get copiedShortBtn;
+
+  /// No description provided for @dueTodayBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today! (Day {day})'**
+  String dueTodayBadge(int day);
+
+  /// No description provided for @dueTomorrowBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'1 day left • Due day {day}'**
+  String dueTomorrowBadge(int day);
+
+  /// No description provided for @dueInDaysBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days left • Due day {day}'**
+  String dueInDaysBadge(int days, int day);
+
+  /// No description provided for @reportClosedInOneDay.
+  ///
+  /// In en, this message translates to:
+  /// **'🎉 Month collection completed in 1 day!'**
+  String get reportClosedInOneDay;
+
+  /// No description provided for @reportClosedInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'🎉 Month collection completed in {days} days!'**
+  String reportClosedInDays(int days);
 }
 
 class _AppLocalizationsDelegate

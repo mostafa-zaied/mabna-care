@@ -1,6 +1,5 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -291,7 +290,10 @@ Future<void> showApartmentPaymentDialog({
   bool submitting = false;
   bool submittingCash = false;
   bool pickingImage = false;
+  bool copiedPhone = false;
+  bool copiedAmount = false;
   const instaPayPhone = '01021950445';
+  final dueAmount = month.dueFor(aptNum);
 
   await showDialog<void>(
     context: context,
@@ -499,6 +501,122 @@ Future<void> showApartmentPaymentDialog({
                         ),
                       ),
                       const SizedBox(height: AppSpacing.sm),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: () async {
+                                await Clipboard.setData(
+                                  const ClipboardData(text: instaPayPhone),
+                                );
+                                if (!ctx.mounted) return;
+                                setModalState(() => copiedPhone = true);
+                                Future.delayed(const Duration(seconds: 2), () {
+                                  if (ctx.mounted) {
+                                    setModalState(() => copiedPhone = false);
+                                  }
+                                });
+                              },
+                              icon: Icon(
+                                copiedPhone
+                                    ? Icons.check_rounded
+                                    : Icons.copy_rounded,
+                                size: 14,
+                                color: copiedPhone
+                                    ? AppColors.emeraldText(isDark)
+                                    : AppColors.primaryText(isDark),
+                              ),
+                              label: Text(
+                                copiedPhone ? s.copiedShortBtn : s.copyPhoneBtn,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.caption.copyWith(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                  color: copiedPhone
+                                      ? AppColors.emeraldText(isDark)
+                                      : AppColors.primaryText(isDark),
+                                ),
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: copiedPhone
+                                    ? AppColors.emerald.withValues(alpha: 0.12)
+                                    : AppColors.card(isDark),
+                                side: BorderSide(
+                                  color: copiedPhone
+                                      ? AppColors.emerald.withValues(alpha: 0.45)
+                                      : AppColors.border(isDark),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 8,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(AppRadius.md),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: () async {
+                                await Clipboard.setData(
+                                  ClipboardData(text: '$dueAmount'),
+                                );
+                                if (!ctx.mounted) return;
+                                setModalState(() => copiedAmount = true);
+                                Future.delayed(const Duration(seconds: 2), () {
+                                  if (ctx.mounted) {
+                                    setModalState(() => copiedAmount = false);
+                                  }
+                                });
+                              },
+                              icon: Icon(
+                                copiedAmount
+                                    ? Icons.check_rounded
+                                    : Icons.payments_outlined,
+                                size: 14,
+                                color: copiedAmount
+                                    ? AppColors.emeraldText(isDark)
+                                    : AppColors.primaryText(isDark),
+                              ),
+                              label: Text(
+                                copiedAmount
+                                    ? s.copiedShortBtn
+                                    : s.copyAmountBtn(dueAmount),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.caption.copyWith(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                  color: copiedAmount
+                                      ? AppColors.emeraldText(isDark)
+                                      : AppColors.primaryText(isDark),
+                                ),
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: copiedAmount
+                                    ? AppColors.emerald.withValues(alpha: 0.12)
+                                    : AppColors.card(isDark),
+                                side: BorderSide(
+                                  color: copiedAmount
+                                      ? AppColors.emerald.withValues(alpha: 0.45)
+                                      : AppColors.border(isDark),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 8,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(AppRadius.md),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xs + 2),
                       ElevatedButton.icon(
                         onPressed: () async {
                           final instaPayUri = Uri.parse(

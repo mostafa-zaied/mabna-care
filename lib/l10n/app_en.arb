@@ -1037,5 +1037,18 @@
   "pushDevicesNotEnabledListTitle": "Not Enabled Yet:",
   "pushDevicesCountPill": "{count} device(s)",
   "@pushDevicesCountPill": { "placeholders": { "count": { "type": "int" } } },
-  "pushDevicesNoneYet": "No apartments linked to push yet"
+  "pushDevicesNoneYet": "No apartments linked to push yet",
+  "copyPhoneBtn": "Copy Number",
+  "copyAmountBtn": "Copy Amount ({amount})",
+  "@copyAmountBtn": { "placeholders": { "amount": { "type": "int" } } },
+  "copiedShortBtn": "Copied ✓",
+  "dueTodayBadge": "Due today! (Day {day})",
+  "@dueTodayBadge": { "placeholders": { "day": { "type": "int" } } },
+  "dueTomorrowBadge": "1 day left • Due day {day}",
+  "@dueTomorrowBadge": { "placeholders": { "day": { "type": "int" } } },
+  "dueInDaysBadge": "{days} days left • Due day {day}",
+  "@dueInDaysBadge": { "placeholders": { "days": { "type": "int" }, "day": { "type": "int" } } },
+  "reportClosedInOneDay": "🎉 Month collection completed in 1 day!",
+  "reportClosedInDays": "🎉 Month collection completed in {days} days!",
+  "@reportClosedInDays": { "placeholders": { "days": { "type": "int" } } }
 }

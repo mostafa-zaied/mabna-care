@@ -629,5 +629,13 @@
   "pushDevicesEnabledListTitle": "الشقق المفعّلة للإشعارات:",
   "pushDevicesNotEnabledListTitle": "شقق لم تفعّل الإشعارات بعد:",
   "pushDevicesCountPill": "{count} جهاز",
-  "pushDevicesNoneYet": "لا توجد شقق مربوطة بالإشعارات بعد"
+  "pushDevicesNoneYet": "لا توجد شقق مربوطة بالإشعارات بعد",
+  "copyPhoneBtn": "نسخ الرقم",
+  "copyAmountBtn": "نسخ المبلغ ({amount})",
+  "copiedShortBtn": "تم النسخ ✓",
+  "dueTodayBadge": "آخر يوم للسداد اليوم! (يوم {day})",
+  "dueTomorrowBadge": "متبقي يوم واحد • آخر موعد يوم {day}",
+  "dueInDaysBadge": "متبقي {days} أيام • آخر موعد يوم {day}",
+  "reportClosedInOneDay": "🎉 تم إغلاق تحصيل الشهر بالكامل في يوم واحد!",
+  "reportClosedInDays": "🎉 تم إغلاق تحصيل الشهر بالكامل خلال {days} أيام!"
 }

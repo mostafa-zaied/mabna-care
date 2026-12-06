@@ -716,145 +716,202 @@ class _StatementPaperA extends StatelessWidget {
                             ],
                           ),
                         ),
-                        // Rows
-                        for (int aptNum = 1;
-                            aptNum <= month.aptsCount;
-                            aptNum++) ...[
-                          Builder(
-                            builder: (_) {
-                              final isPaid = month.payments.containsKey(aptNum);
-                              final extra = month.extraTotalFor(aptNum);
-                              final due = month.dueFor(aptNum);
-                              final isOverdue = !isPaid && month.isPastDue;
-                              final statusLabel = isPaid
-                                  ? '${s.paidBadge} ✓'
-                                  : (isOverdue
-                                      ? s.overdueBadge
-                                      : s.pendingPaymentBadge);
-                              final badgeBg = isPaid
-                                  ? const Color(0xFFD1FAE5)
-                                  : (isOverdue
-                                      ? const Color(0xFFFEE2E2)
-                                      : const Color(0xFFFEF3C7));
-                              final badgeFg = isPaid
-                                  ? const Color(0xFF065F46)
-                                  : (isOverdue
-                                      ? const Color(0xFFB91C1C)
-                                      : const Color(0xFF92400E));
-                              return Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 7,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: aptNum.isEven
-                                      ? const Color(0xFFF8FAFC)
-                                      : Colors.white,
-                                  border: const Border(
-                                    top: BorderSide(
-                                      color: Color(0xFFF1F5F9),
-                                      width: 1,
+                        // Rows (with inline Top-3 Early Payer Medal + Rank badge)
+                        ...() {
+                          final closedSet = state.closedAptNums.toSet();
+                          final paidSorted = month.payments.entries
+                              .where((e) => !closedSet.contains(e.key))
+                              .toList()
+                            ..sort((a, b) => a.value.paidAt.compareTo(b.value.paidAt));
+                          final earlyRankMap = <int, int>{
+                            for (int i = 0; i < paidSorted.length && i < 3; i++)
+                              paidSorted[i].key: i + 1,
+                          };
+                          return [
+                            for (int aptNum = 1;
+                                aptNum <= month.aptsCount;
+                                aptNum++)
+                              Builder(
+                                builder: (_) {
+                                  final isPaid = month.payments.containsKey(aptNum);
+                                  final extra = month.extraTotalFor(aptNum);
+                                  final due = month.dueFor(aptNum);
+                                  final isOverdue = !isPaid && month.isPastDue;
+                                  final earlyRank = isPaid ? earlyRankMap[aptNum] : null;
+                                  final statusLabel = isPaid
+                                      ? '${s.paidBadge} ✓'
+                                      : (isOverdue
+                                          ? s.overdueBadge
+                                          : s.pendingPaymentBadge);
+                                  final badgeBg = isPaid
+                                      ? const Color(0xFFD1FAE5)
+                                      : (isOverdue
+                                          ? const Color(0xFFFEE2E2)
+                                          : const Color(0xFFFEF3C7));
+                                  final badgeFg = isPaid
+                                      ? const Color(0xFF065F46)
+                                      : (isOverdue
+                                          ? const Color(0xFFB91C1C)
+                                          : const Color(0xFF92400E));
+                                  return Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 7,
                                     ),
-                                  ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    SizedBox(
-                                      width: 22,
-                                      child: Text(
-                                        '$aptNum',
-                                        style: const TextStyle(
-                                          color: Color(0xFF94A3B8),
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w700,
+                                    decoration: BoxDecoration(
+                                      color: aptNum.isEven
+                                          ? const Color(0xFFF8FAFC)
+                                          : Colors.white,
+                                      border: const Border(
+                                        top: BorderSide(
+                                          color: Color(0xFFF1F5F9),
+                                          width: 1,
                                         ),
                                       ),
                                     ),
-                                    Expanded(
-                                      flex: 5,
-                                      child: Row(
-                                        children: [
-                                          Flexible(
-                                            child: Text(
-                                              state.aptLabel(aptNum),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                color: Color(0xFF0F172A),
-                                                fontSize: 11.5,
-                                                fontWeight: FontWeight.w700,
-                                              ),
-                                            ),
-                                          ),
-                                          if (extra > 0) ...[
-                                            const SizedBox(width: 4),
-                                            Text(
-                                              '(+$extra)',
-                                              style: const TextStyle(
-                                                color: Color(0xFFD97706),
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.w800,
-                                              ),
-                                            ),
-                                          ],
-                                        ],
-                                      ),
-                                    ),
-                                    Expanded(
-                                      flex: 3,
-                                      child: Text(
-                                        s.currency(due),
-                                        textAlign: TextAlign.center,
-                                        style: const TextStyle(
-                                          color: Color(0xFF334155),
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.w800,
-                                          fontFeatures: [
-                                            FontFeature.tabularFigures(),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    Expanded(
-                                      flex: 4,
-                                      child: Align(
-                                        alignment: AlignmentDirectional.centerEnd,
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 3,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: badgeBg,
-                                            borderRadius: BorderRadius.circular(
-                                              99,
-                                            ),
-                                          ),
+                                    child: Row(
+                                      children: [
+                                        SizedBox(
+                                          width: 22,
                                           child: Text(
-                                            statusLabel,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              color: badgeFg,
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.w800,
+                                            '$aptNum',
+                                            style: const TextStyle(
+                                              color: Color(0xFF94A3B8),
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w700,
                                             ),
                                           ),
                                         ),
-                                      ),
+                                        Expanded(
+                                          flex: 5,
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Row(
+                                                children: [
+                                                  Flexible(
+                                                    child: Text(
+                                                      state.aptLabel(aptNum),
+                                                      maxLines: 1,
+                                                      overflow: TextOverflow.ellipsis,
+                                                      style: const TextStyle(
+                                                        color: Color(0xFF0F172A),
+                                                        fontSize: 11.5,
+                                                        fontWeight: FontWeight.w700,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  if (extra > 0) ...[
+                                                    const SizedBox(width: 4),
+                                                    Text(
+                                                      '(+$extra)',
+                                                      style: const TextStyle(
+                                                        color: Color(0xFFD97706),
+                                                        fontSize: 10,
+                                                        fontWeight: FontWeight.w800,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ],
+                                              ),
+                                              if (earlyRank != null) ...[
+                                                const SizedBox(height: 2),
+                                                Container(
+                                                  padding: const EdgeInsets.symmetric(
+                                                    horizontal: 6,
+                                                    vertical: 1.5,
+                                                  ),
+                                                  decoration: BoxDecoration(
+                                                    color: earlyRank == 1
+                                                        ? const Color(0xFFFEF3C7)
+                                                        : (earlyRank == 2
+                                                            ? const Color(0xFFFFEDD5)
+                                                            : const Color(0xFFF1F5F9)),
+                                                    borderRadius: BorderRadius.circular(99),
+                                                    border: Border.all(
+                                                      color: earlyRank == 1
+                                                          ? const Color(0xFFF59E0B)
+                                                          : (earlyRank == 2
+                                                              ? const Color(0xFFEA580C)
+                                                              : const Color(0xFF94A3B8)),
+                                                      width: 0.7,
+                                                    ),
+                                                  ),
+                                                  child: Text(
+                                                    '${earlyRank == 1 ? '🥇' : (earlyRank == 2 ? '🥉' : '🥈')} '
+                                                    '${earlyRank == 1 ? s.earlyRank1Short : (earlyRank == 2 ? s.earlyRank2Short : s.earlyRank3Short)}',
+                                                    style: TextStyle(
+                                                      color: earlyRank == 1
+                                                          ? const Color(0xFFB45309)
+                                                          : (earlyRank == 2
+                                                              ? const Color(0xFF9A3412)
+                                                              : const Color(0xFF475569)),
+                                                      fontSize: 9.5,
+                                                      fontWeight: FontWeight.w800,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ],
+                                          ),
+                                        ),
+                                        Expanded(
+                                          flex: 3,
+                                          child: Text(
+                                            s.currency(due),
+                                            textAlign: TextAlign.center,
+                                            style: const TextStyle(
+                                              color: Color(0xFF334155),
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w800,
+                                              fontFeatures: [
+                                                FontFeature.tabularFigures(),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                        Expanded(
+                                          flex: 4,
+                                          child: Align(
+                                            alignment: AlignmentDirectional.centerEnd,
+                                            child: Container(
+                                              padding: const EdgeInsets.symmetric(
+                                                horizontal: 8,
+                                                vertical: 3,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: badgeBg,
+                                                borderRadius: BorderRadius.circular(
+                                                  99,
+                                                ),
+                                              ),
+                                              child: Text(
+                                                statusLabel,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  color: badgeFg,
+                                                  fontSize: 10,
+                                                  fontWeight: FontWeight.w800,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
-                        ],
+                                  );
+                                },
+                              ),
+                          ];
+                        }(),
                       ],
                     ),
                   ),
                 ],
 
-                // 4.5 Top 3 Early Payers Recognition
+                // 4.5 Collection Speed Banner (shown only when 100% of active apts paid)
                 Builder(
                   builder: (_) {
                     final closedSet = state.closedAptNums.toSet();
@@ -862,101 +919,36 @@ class _StatementPaperA extends StatelessWidget {
                         .where((e) => !closedSet.contains(e.key))
                         .toList()
                       ..sort((a, b) => a.value.paidAt.compareTo(b.value.paidAt));
-                    final top3 = paidSorted.take(3).toList();
-                    if (top3.isEmpty) return const SizedBox.shrink();
+                    final allPaid =
+                        month.aptsCount > 0 && paidSorted.length >= month.aptsCount;
+                    if (!allPaid) return const SizedBox.shrink();
+                    final closedDays = (paidSorted.last.value.paidAt
+                                .difference(paidSorted.first.value.paidAt)
+                                .inDays +
+                            1)
+                        .clamp(1, 365);
                     return Padding(
-                      padding: const EdgeInsets.only(top: 14),
+                      padding: const EdgeInsets.only(top: 12),
                       child: Container(
-                        padding: const EdgeInsetsDirectional.all(12),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFFFBEB),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFFDE68A)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 7,
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Row(
-                              children: [
-                                const Icon(
-                                  Icons.workspace_premium_rounded,
-                                  size: 16,
-                                  color: Color(0xFFB45309),
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  s.earlyPayersTitle,
-                                  style: const TextStyle(
-                                    color: Color(0xFF92400E),
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                for (int i = 0; i < top3.length; i++) ...[
-                                  if (i > 0) const SizedBox(width: 6),
-                                  Expanded(
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 6,
-                                        vertical: 7,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(10),
-                                        border: Border.all(
-                                          color: i == 0
-                                              ? const Color(0xFFF59E0B)
-                                              : const Color(0xFFE2E8F0),
-                                        ),
-                                      ),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Text(
-                                            i == 0 ? '🥇' : (i == 1 ? '🥉' : '🥈'),
-                                            style: const TextStyle(fontSize: 16, height: 1.1),
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            i == 0
-                                                ? s.earlyRank1Short
-                                                : (i == 1
-                                                    ? s.earlyRank2Short
-                                                    : s.earlyRank3Short),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
-                                              color: Color(0xFFB45309),
-                                              fontSize: 9.5,
-                                              fontWeight: FontWeight.w800,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 2),
-                                          FittedBox(
-                                            fit: BoxFit.scaleDown,
-                                            child: Text(
-                                              state.aptLabel(top3[i].key),
-                                              maxLines: 1,
-                                              style: const TextStyle(
-                                                color: Color(0xFF0F172A),
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.w800,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ],
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFECFDF5),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFFA7F3D0)),
+                        ),
+                        child: Text(
+                          closedDays == 1
+                              ? s.reportClosedInOneDay
+                              : s.reportClosedInDays(closedDays),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Color(0xFF065F46),
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                     );

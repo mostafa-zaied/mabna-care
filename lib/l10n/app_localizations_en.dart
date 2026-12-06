@@ -2132,4 +2132,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pushDevicesNoneYet => 'No apartments linked to push yet';
+
+  @override
+  String get copyPhoneBtn => 'Copy Number';
+
+  @override
+  String copyAmountBtn(int amount) {
+    return 'Copy Amount ($amount)';
+  }
+
+  @override
+  String get copiedShortBtn => 'Copied ✓';
+
+  @override
+  String dueTodayBadge(int day) {
+    return 'Due today! (Day $day)';
+  }
+
+  @override
+  String dueTomorrowBadge(int day) {
+    return '1 day left • Due day $day';
+  }
+
+  @override
+  String dueInDaysBadge(int days, int day) {
+    return '$days days left • Due day $day';
+  }
+
+  @override
+  String get reportClosedInOneDay => '🎉 Month collection completed in 1 day!';
+
+  @override
+  String reportClosedInDays(int days) {
+    return '🎉 Month collection completed in $days days!';
+  }
 }
