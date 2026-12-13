@@ -348,7 +348,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> with SingleTickerProvid
                           color: AppColors.textSecondary(isDark),
                         ),
                       ),
-                      if (state.isAdminOpen) ...[
+                      if (state.isAdminAuthenticated) ...[
                         const SizedBox(width: AppSpacing.xxs),
                         IconButton(
                           onPressed: () => _showAdminStatusDialog(

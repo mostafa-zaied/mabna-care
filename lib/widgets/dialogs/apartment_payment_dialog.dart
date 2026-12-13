@@ -61,7 +61,7 @@ Future<void> showApartmentPaymentDialog({
 
   final hasPass = state.apartmentHasPasscode[aptNum] ?? false;
   final isUnlocked = !state.requireAptPassOnOpen ||
-      state.isAdminOpen ||
+      state.isAdminAuthenticated ||
       (hasPass &&
           state.myAptNum == aptNum &&
           state.savedAptPass != null &&
@@ -237,7 +237,7 @@ Future<void> showApartmentPaymentDialog({
                     );
                   },
                 ),
-                if (state.isAdminOpen) ...[
+                if (state.isAdminAuthenticated) ...[
                   const SizedBox(height: AppSpacing.sm),
                   AppSecondaryButton(
                     label: s.cancelPaymentAdmin,

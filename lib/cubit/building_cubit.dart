@@ -732,7 +732,7 @@ class BuildingCubit extends Cubit<BuildingState> {
     required String name,
     required double amount,
   }) async {
-    if (!state.isAdminOpen) return;
+    if (!state.isAdminAuthenticated) return;
     final m = state.currentMonth;
     final cleanName = name.trim();
     if (m == null || cleanName.isEmpty) return;
@@ -781,7 +781,7 @@ class BuildingCubit extends Cubit<BuildingState> {
   }
 
   Future<void> removeCustomExpense(String id) async {
-    if (!state.isAdminOpen) return;
+    if (!state.isAdminAuthenticated) return;
     final m = state.currentMonth;
     if (m == null) return;
     final idx = m.customExpenses.indexWhere((e) => e.id == id);
@@ -813,7 +813,7 @@ class BuildingCubit extends Cubit<BuildingState> {
   }
 
   Future<void> renameCustomExpense(String id, String newName) async {
-    if (!state.isAdminOpen) return;
+    if (!state.isAdminAuthenticated) return;
     final m = state.currentMonth;
     final cleanName = newName.trim();
     if (m == null || cleanName.isEmpty) return;
@@ -847,7 +847,7 @@ class BuildingCubit extends Cubit<BuildingState> {
   }
 
   Future<void> renameCoreExpense(String key, String newName) async {
-    if (!state.isAdminOpen) return;
+    if (!state.isAdminAuthenticated) return;
     final m = state.currentMonth;
     final cleanName = newName.trim();
     if (m == null || cleanName.isEmpty) return;
@@ -883,7 +883,7 @@ class BuildingCubit extends Cubit<BuildingState> {
   }
 
   Future<void> removeCoreExpense(String key) async {
-    if (!state.isAdminOpen) return;
+    if (!state.isAdminAuthenticated) return;
     final m = state.currentMonth;
     if (m == null) return;
     final prevAmount = switch (key) {
@@ -940,7 +940,7 @@ class BuildingCubit extends Cubit<BuildingState> {
   }
 
   Future<void> addNextMonth() async {
-    if (!state.isAdminOpen) return;
+    if (!state.isAdminAuthenticated) return;
     await _withBusy(() async {
       final err = await _service.addNextMonthAsAdmin(state.adminPass);
       if (err != null) {
@@ -978,7 +978,7 @@ class BuildingCubit extends Cubit<BuildingState> {
   }
 
   Future<void> deleteCurrentMonth() async {
-    if (!state.isAdminOpen) return;
+    if (!state.isAdminAuthenticated) return;
     final m = state.currentMonth;
     if (m == null) return;
     await _withBusy(() async {
@@ -1010,7 +1010,7 @@ class BuildingCubit extends Cubit<BuildingState> {
   }) async {
     final m = state.currentMonth;
     if (m == null) return state.s.errNoMonth;
-    final actingAsAdmin = state.isAdminOpen && state.adminPass.trim().isNotEmpty;
+    final actingAsAdmin = state.isAdminAuthenticated && state.adminPass.trim().isNotEmpty;
     final effectivePass = actingAsAdmin ? state.adminPass.trim() : passcode;
     final err = await _service.submitApartmentPayment(
       month: m,
