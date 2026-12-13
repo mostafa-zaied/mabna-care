@@ -33,18 +33,11 @@ class _ApartmentsGridState extends State<ApartmentsGrid> {
   /// 0 = Active monthly apartments, 1 = Closed/non-monthly apartments
   int _selectedTab = 0;
 
-  List<int> _activeAptNums(BuildingState state, MonthBill month) {
-    final closedSet = state.closedAptNums.toSet();
-    final maxClosed =
-        closedSet.isEmpty ? 0 : closedSet.reduce((a, b) => a > b ? a : b);
-    final totalApts = (month.aptsCount + closedSet.length) > maxClosed
-        ? (month.aptsCount + closedSet.length)
-        : maxClosed;
-    return [
-      for (int i = 1; i <= totalApts; i++)
-        if (!closedSet.contains(i)) i,
-    ];
-  }
+  List<int> _activeAptNums(BuildingState state, MonthBill month) =>
+      month.activeAptNums(state.closedAptNums);
+
+  List<int> _closedAptNums(BuildingState state, MonthBill month) =>
+      month.effectiveClosedAptNums(state.closedAptNums);
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +46,7 @@ class _ApartmentsGridState extends State<ApartmentsGrid> {
     final s = state.s;
     final isDark = state.isDarkMode;
     final activeAptNums = _activeAptNums(state, month);
+    final monthClosedAptNums = _closedAptNums(state, month);
     final activeCount = activeAptNums.length;
     final paidCount =
         activeAptNums.where((n) => month.payments.containsKey(n)).length;
@@ -72,7 +66,7 @@ class _ApartmentsGridState extends State<ApartmentsGrid> {
     };
     final progress =
         activeCount > 0 ? (paidCount / activeCount).clamp(0.0, 1.0) : 0.0;
-    final effectiveTab = state.closedAptNums.isEmpty ? 0 : _selectedTab;
+    final effectiveTab = monthClosedAptNums.isEmpty ? 0 : _selectedTab;
 
     return Container(
       padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
@@ -235,8 +229,8 @@ class _ApartmentsGridState extends State<ApartmentsGrid> {
 
           const SizedBox(height: AppSpacing.md),
 
-          // 2-Tab Switcher: Active (13) vs Closed (5)
-          if (state.closedAptNums.isNotEmpty) ...[
+          // 2-Tab Switcher: Active vs Closed (for this month's snapshot)
+          if (monthClosedAptNums.isNotEmpty) ...[
             Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
@@ -260,7 +254,7 @@ class _ApartmentsGridState extends State<ApartmentsGrid> {
                   Expanded(
                     child: _tabBtn(
                       label: s.aptsTabClosed,
-                      count: state.closedAptNums.length,
+                      count: monthClosedAptNums.length,
                       selected: effectiveTab == 1,
                       isAmber: true,
                       isDark: isDark,
@@ -520,7 +514,7 @@ class _ApartmentsGridState extends State<ApartmentsGrid> {
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            for (final aptNum in state.closedAptNums) ...[
+            for (final aptNum in monthClosedAptNums) ...[
               _buildClosedAptCard(
                 context: context,
                 aptNum: aptNum,

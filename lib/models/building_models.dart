@@ -124,6 +124,7 @@ class MonthBill {
   final List<CustomExpenseItem> customExpenses;
   final Map<String, String> coreLabels;
   final Set<String> hiddenCoreKeys;
+  final List<int>? closedAptNums;
 
   MonthBill({
     required this.id,
@@ -145,6 +146,7 @@ class MonthBill {
     List<CustomExpenseItem>? customExpenses,
     Map<String, String>? coreLabels,
     Set<String>? hiddenCoreKeys,
+    this.closedAptNums,
   })  : payments = payments ?? {},
         extraCharges = extraCharges ?? [],
         customExpenses = customExpenses ?? [],
@@ -199,10 +201,33 @@ class MonthBill {
 
   int dueFor(int aptNum) => sharePerApt + extraTotalFor(aptNum);
 
+  List<int> effectiveClosedAptNums(List<int> fallbackClosed) {
+    final base = closedAptNums ?? fallbackClosed;
+    return base.where((n) => !payments.containsKey(n)).toList()..sort();
+  }
+
+  List<int> activeAptNums([List<int> fallbackClosed = const []]) {
+    final closedSet = effectiveClosedAptNums(fallbackClosed).toSet();
+    final maxClosed =
+        closedSet.isEmpty ? 0 : closedSet.reduce((a, b) => a > b ? a : b);
+    final totalApts = (aptsCount + closedSet.length) > maxClosed
+        ? (aptsCount + closedSet.length)
+        : maxClosed;
+    final list = <int>[];
+    for (int i = 1; i <= totalApts; i++) {
+      if (!closedSet.contains(i)) list.add(i);
+    }
+    if (list.length > aptsCount && aptsCount > 0) {
+      return list.sublist(0, aptsCount);
+    }
+    return list;
+  }
+
   int get totalCollected {
+    final activeSet = activeAptNums().toSet();
     int sum = 0;
     for (final aptNum in payments.keys) {
-      if (aptNum >= 1 && aptNum <= aptsCount) {
+      if (activeSet.contains(aptNum)) {
         sum += dueFor(aptNum);
       }
     }
@@ -211,8 +236,8 @@ class MonthBill {
 
   int get totalExpected {
     int sum = 0;
-    for (int i = 1; i <= aptsCount; i++) {
-      sum += dueFor(i);
+    for (final aptNum in activeAptNums()) {
+      sum += dueFor(aptNum);
     }
     return sum;
   }
@@ -238,8 +263,8 @@ class MonthBill {
 
   int get unpaidCount {
     int count = 0;
-    for (int i = 1; i <= aptsCount; i++) {
-      if (!payments.containsKey(i)) count++;
+    for (final aptNum in activeAptNums()) {
+      if (!payments.containsKey(aptNum)) count++;
     }
     return count;
   }
@@ -280,6 +305,17 @@ class MonthBill {
         }
       }
     }
+    final rawClosed = json['closed_apt_nums'];
+    List<int>? closedAptNums;
+    if (rawClosed is List) {
+      closedAptNums = rawClosed
+          .whereType<num>()
+          .map((e) => e.toInt())
+          .where((n) => n >= 1)
+          .toSet()
+          .toList()
+        ..sort();
+    }
     return MonthBill(
       id: json['id'] as int,
       monthNum: json['month_num'] as int,
@@ -296,6 +332,7 @@ class MonthBill {
       customExpenses: customList,
       coreLabels: coreLabels,
       hiddenCoreKeys: hiddenCoreKeys,
+      closedAptNums: closedAptNums,
     );
   }
 }

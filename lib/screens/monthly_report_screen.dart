@@ -718,9 +718,10 @@ class _StatementPaperA extends StatelessWidget {
                         ),
                         // Rows (with inline Top-3 Early Payer Medal + Rank badge)
                         ...() {
-                          final closedSet = state.closedAptNums.toSet();
+                          final activeApts = month.activeAptNums(state.closedAptNums);
+                          final activeSet = activeApts.toSet();
                           final paidSorted = month.payments.entries
-                              .where((e) => !closedSet.contains(e.key))
+                              .where((e) => activeSet.contains(e.key))
                               .toList()
                             ..sort((a, b) => a.value.paidAt.compareTo(b.value.paidAt));
                           final earlyRankMap = <int, int>{
@@ -728,9 +729,7 @@ class _StatementPaperA extends StatelessWidget {
                               paidSorted[i].key: i + 1,
                           };
                           return [
-                            for (int aptNum = 1;
-                                aptNum <= month.aptsCount;
-                                aptNum++)
+                            for (final aptNum in activeApts)
                               Builder(
                                 builder: (_) {
                                   final isPaid = month.payments.containsKey(aptNum);
@@ -914,13 +913,14 @@ class _StatementPaperA extends StatelessWidget {
                 // 4.5 Collection Speed Banner (shown only when 100% of active apts paid)
                 Builder(
                   builder: (_) {
-                    final closedSet = state.closedAptNums.toSet();
+                    final activeApts = month.activeAptNums(state.closedAptNums);
+                    final activeSet = activeApts.toSet();
                     final paidSorted = month.payments.entries
-                        .where((e) => !closedSet.contains(e.key))
+                        .where((e) => activeSet.contains(e.key))
                         .toList()
                       ..sort((a, b) => a.value.paidAt.compareTo(b.value.paidAt));
                     final allPaid =
-                        month.aptsCount > 0 && paidSorted.length >= month.aptsCount;
+                        activeApts.isNotEmpty && paidSorted.length >= activeApts.length;
                     if (!allPaid) return const SizedBox.shrink();
                     final closedDays = (paidSorted.last.value.paidAt
                                 .difference(paidSorted.first.value.paidAt)
